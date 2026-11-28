@@ -46,3 +46,7 @@
 
 /* Navigation is white; primary action is black. Single navigation fills the row. */
 .ll-action-bar--2{align-items:stretch}
+
+/* Shared dialog footer: same geometry, no duplicate safe-area padding inside sheets. */
+.ll-settings-sheet .ll-action-bar,.ll-sheet .ll-action-bar{flex:none;margin:12px 0 0;padding:12px 0 0}
+.ll-settings-sheet .ll-action-bar>button,.ll-sheet .ll-action-bar>button{min-height:48px;margin:0}
