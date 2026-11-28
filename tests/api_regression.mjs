@@ -150,6 +150,53 @@ try{
  assert.equal((await number()).next_number,bn.next_number+1);
  await gross(batch,past,0);
  console.log('PASS duplicate batch selections issue only one invoice');
+
+ // #163: calendar-day proration, including leap February.
+ const day=(m,n)=>m.slice(0,8)+String(n).padStart(2,'0');
+ const status=(s,event,date,until=null)=>rpc('set_student_status',{p_student_id:s,p_event:event,p_effective_from:date,p_pause_until:until});
+ const change=(s,date,changes)=>rpc('change_student',{p_student_id:s,p_effective_from:date,p_changes:changes});
+ const details=async(s,date)=>(await rpc('student_details_at',{p_student_id:s,p_at:date}))[0];
+ const log=(s,date,rate)=>rpc('log_lesson_v2',{p_student_id:s,p_lesson_date:date,p_rate:rate,p_confirm_inactive:true,p_confirm_duplicate:true,p_idempotency_key:randomUUID()});
+ for(const [m,days] of [['2023-02-01',28],['2024-02-01',29],['2024-04-01',30],['2024-01-01',31]]){
+  const a=await student('monthly_flat',days*10,day(m,3));
+  await status(a,'pause',day(m,5),day(m,8));
+  await status(a,'pause',day(m,12),day(m,14));
+  await gross(a,m,(days-7)*10);
+  await rejects(()=>log(a,day(m,4),10),/Monthly flat/);
+  await log(a,day(m,5),25);
+  await log(a,day(m,1),15);
+  await log(a,day(m,6),null);
+  await gross(a,m,(days-7)*10+40);
+  await change(a,day(m,10),{price:days*20});
+  await gross(a,m,(days-7)*10+(days-11)*10+40);
+  console.log('PASS #163 calendar month '+days+' days, pauses, prestart and immutable rates');
+ }
+ const a=await student('per_lesson',40);
+ const futureDate=shift(month,2);
+ await change(a,futureDate,{student_name:'Future name',nickname:'Future nick',price:70,subject:'Future subject'});
+ await change(a,day(past,15),{student_name:'New name',price:55,payer_name:'New payer'});
+ const fd=await details(a,futureDate);
+ assert.equal(fd.student_name,'New name');assert.equal(Number(fd.rate),55);assert.equal(fd.nickname,'Future nick');assert.equal(fd.subject,'Future subject');assert.equal(fd.payer_name,'New payer');
+ await log(a,day(past,16),null);
+ await change(a,day(past,15),{price:80});
+ await gross(a,past,55);
+ await rejects(()=>rpc('change_student_with_repricing',{p_student_id:a,p_effective_from:past,p_changes:{price:90},p_reprice:true,p_idempotency_key:randomUUID()}),/repricing/i);
+ await status(a,'pause',futureDate);
+ await status(a,'end',day(past,20));
+ assert.equal(await rpc('student_status_at',{p_student_id:a,p_at:futureDate}),'ended');
+ console.log('PASS #163 future field and status supersession, immutable lesson price');
+ const mixed=await student('monthly_flat',310,'2024-01-01');
+ await change(mixed,'2024-01-11',{billing_mode:'per_lesson',price:40});
+ await log(mixed,'2024-01-12',null);
+ await gross(mixed,'2024-01-01',140);
+ const mi=await issue(mixed,'2024-01-01');
+ const snap=await rpc('get_invoice',{p_invoice_id:mi.invoice_id});
+ await change(mixed,'2024-01-05',{price:620});
+ assert.deepEqual(await rpc('get_invoice',{p_invoice_id:mi.invoice_id}),snap);
+ await cancel(mi.invoice_id);
+ await gross(mixed,'2024-01-01',620);
+ console.log('PASS #163 model switch, invoice immutability and cancellation recalculation');
+
  const t=performance.now();
  const overview=await rpc('list_invoice_overview',{p_through_month:month});
  const elapsed=Math.round(performance.now()-t);
