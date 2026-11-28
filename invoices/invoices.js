@@ -1,3 +1,4 @@
+import {floatingAction} from '../frontend/floating-action.js?v=162';
 import {openSectionSheet,parseSection} from '../frontend/settings-sections.js?v=4';
 import {actionBar} from '../frontend/action-bar.js';
 // E4 invoice UI. All fixture amounts are display-only backend-shaped values.
@@ -115,7 +116,7 @@ export function mountInvoices({root,onSubpageChange=()=>{},adapter=fixtureInvoic
  const show=(html,sub=false)=>{if(disposed)return;onSubpageChange(sub);root.innerHTML='<div class="e4">'+(adapter.mode==='fixture'?'<div class="e4-demo">Vorschau mit Beispieldaten · keine echten Rechnungen</div>':'')+(notice?warning(notice):'')+html+'</div>';};
  const matches=()=>rows.filter(r=>[r.student,r.number,...(r.documents||[]).map(d=>d.number)].some(v=>String(v||'').toLocaleLowerCase('de-DE').includes(search.trim().toLocaleLowerCase('de-DE'))));
  const searchResults=()=>matches().length?groups(matches()):'<p class="e4-empty">'+(search.trim()?'Keine passenden Rechnungen.':'Noch keine abrechenbaren Rechnungen.')+'</p>';
- const home=()=>{view='list';current=null;show((pendingIssue?warning('Eine vorherige Ausstellung ist noch ungeklärt.')+button('Ausstellung wiederherstellen','resume-issue'):'')+'<div class="e4-search"><input type="search" aria-label="Suche" placeholder="Suche nach Name oder Rechnungsnummer" value="'+esc(search)+'"></div><div class="e4-search-results">'+searchResults()+'</div>'+(readyInvoices(rows).length?foot(button('Rechnungen ausstellen','batch'),'floating'):foot('<button disabled>Rechnungen ausstellen</button>','floating')));};
+ const home=()=>{view='list';current=null;show((pendingIssue?warning('Eine vorherige Ausstellung ist noch ungeklärt.')+button('Ausstellung wiederherstellen','resume-issue'):'')+'<div class="e4-search"><input type="search" aria-label="Suche" placeholder="Suche nach Name oder Rechnungsnummer" value="'+esc(search)+'"></div><div class="e4-search-results">'+searchResults()+'</div>'+floatingAction('Rechnungen ausstellen','data-e4="batch"',!readyInvoices(rows).length));};
  const refresh=async()=>{rows=await adapter.list();if(!disposed)home();};
  const safeName=value=>String(value||'Rechnung').normalize('NFC').replace(/[<>:"/\\|?*\x00-\x1f]/g,'_').replace(/[. ]+$/g,'').trim()||'Rechnung';
  const allDocs=()=>rows.flatMap(r=>r.documents?r.documents.map(d=>({...r,...d,student:r.student})):r.status==='issued'?[r]:[]);
