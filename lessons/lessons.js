@@ -93,7 +93,7 @@ export function mountLessons({root,supabase,onBack=()=>{},onSubpageChange=()=>{}
         sections.get(key).items.push(lesson);
       }
       const groups=[...sections.values()].sort((a,b)=>b.latestDate.localeCompare(a.latestDate));
-      const row=x=>'<button class="ll-list-row" data-open="'+esc(x.id)+'" data-student="'+esc(x.student_id)+'"><span><strong>'+esc(names.get(x.student_id)||'Unbekannter Schüler')+'</strong><small>'+esc(pretty(x.lesson_date))+' · '+esc(x.minutes)+' Min.</small></span><b>'+(x.billing_mode==='monthly_flat'?'monatlich':euro(x.status==='held'||x.status==='cancelled_billable'?x.rate:0))+'</b></button>';
+      const row=x=>'<button class="ll-list-row" data-open="'+esc(x.id)+'" data-student="'+esc(x.student_id)+'"><span><strong>'+esc(names.get(x.student_id)||'Unbekannter Schüler')+'</strong><small>'+esc(pretty(x.lesson_date))+' · '+esc(x.minutes)+' Min.</small></span><b>'+(x.billing_mode==='monthly_flat'&&Number(x.rate)===0?'monatlich':euro(x.status==='held'||x.status==='cancelled_billable'?x.rate:0))+'</b></button>';
       html('<header class="ll-heading"><h2>Stunden</h2><p class="ll-muted">'+lessons.length+' erfasste Stunden · alle Monate</p></header><div class="ll-groups">'+
         (groups.length?groups.map(g=>'<section><h3>'+esc(g.label)+'</h3><div class="ll-card">'+g.items.map(row).join('')+'</div></section>').join(''):
         '<p class="ll-card">Noch keine Stunden erfasst.</p>')+
@@ -182,7 +182,7 @@ export function mountLessons({root,supabase,onBack=()=>{},onSubpageChange=()=>{}
   function showStudents(query){
     const target=el('ll-students');if(!target)return;
     const q=query.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('de');
-    const rows=students.filter(s=>(q || !s.status || s.status==='active')&&(s.student_name+' '+(s.nickname||'')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('de').includes(q)).slice(0,50);
+    const rows=students.filter(s=>(s.student_name+' '+(s.nickname||'')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('de').includes(q)).slice(0,50);
     target.innerHTML=rows.map(s=>'<button type="button" role="option" aria-selected="'+(fixedStudent===s.student_id)+'" data-pick="'+esc(s.student_id)+'">'+esc(s.student_name)+'</button>').join('')||'<p>Keine Treffer</p>';
     target.querySelectorAll('[data-pick]').forEach(b=>b.onclick=async()=>{fixedStudent=b.dataset.pick;el('ll-selection').textContent=students.find(s=>s.student_id===fixedStudent)?.student_name||'';root.querySelector('[data-action="save"]').disabled=false;showStudents(el('ll-search').value);await defaults(fixedStudent,el('ll-date').value,true);});
   }
@@ -228,7 +228,7 @@ export function mountLessons({root,supabase,onBack=()=>{},onSubpageChange=()=>{}
     if(!fixedStudent||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!['held','cancelled_billable'].includes(status)||!Number.isInteger(minutes)||minutes<5||minutes>240||!Number.isFinite(rate)||rate<0){alertError(Error('Bitte Schüler, Datum, Dauer (5–240) und einen Preis ab 0 € prüfen.'));if(btn)btn.disabled=false;return;}
     const fingerprint=lessonSaveFingerprint({studentId:fixedStudent,originalId:current?.id,date,status,minutes,rate});
     if(draftFingerprint!==fingerprint){draftKey=crypto.randomUUID();draftFingerprint=fingerprint;}
-    const params={p_lesson_date:date,p_status:status,p_minutes:minutes,p_rate:rate,p_idempotency_key:draftKey,p_confirm_inactive:confirmInactive,p_confirm_duplicate:confirmDuplicate};
+    const params={p_lesson_date:date,p_status:status,p_minutes:minutes,p_rate:rate,p_idempotency_key:draftKey,p_confirm_inactive:true,p_confirm_duplicate:confirmDuplicate};
     const rpc=current?'replace_lesson_v2':'log_lesson_v2';
     if(current)params.p_old_lesson_id=current.id;else params.p_student_id=fixedStudent;
     try{
