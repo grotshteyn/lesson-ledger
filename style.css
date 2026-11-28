@@ -224,9 +224,7 @@ body.settings-screen .shell{max-width:680px;padding:0}
 .ll-setting-error:empty,#ll-account-status:empty{display:none}
 
 /* Standard single-action footer on the read-only settings page. */
-.ll-settings-page{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
-.ll-settings-footer{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,580px);padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));background:#f4f4f3;z-index:12}
-.ll-settings-footer .ll-setting-save{min-height:48px;margin:0}
+.ll-settings-page{box-sizing:border-box;min-height:0;padding-bottom:20px}
 
 .ll-app .e4 .e4-card-heading .ll-invoice-edit{border:0;background:none;color:#242424;font:600 14px Inter,system-ui,sans-serif;padding:8px 0;white-space:nowrap;box-shadow:none;min-height:0}
 
@@ -243,7 +241,7 @@ body.settings-screen .shell{max-width:680px;padding:0}
 .e2-student-sheet .e2-segment button{flex:1;min-width:0;min-height:44px;padding:6px 4px;border:1px solid #c9c9c6;border-radius:9px;background:#fff;color:#242424;font:500 13px Inter,system-ui,sans-serif}
 .e2-student-sheet .e2-segment button[aria-pressed=true]{background:#242424;color:#fff}
 .e2-student-sheet .ll-student-sheet-body p,.e2-student-sheet .e2-effective-display{margin:0;font-size:13px;line-height:1.4}
-.e2-student-sheet .ll-setting-actions{position:static;flex:none;padding:12px 0 4px;margin:0}
+
 .e2-student-sheet [hidden]{display:none!important}
 .ll-app .e2-card-heading .e2-edit{border:0;background:none;color:#242424;font:600 14px Inter,system-ui,sans-serif;padding:8px 0;white-space:nowrap}
 
