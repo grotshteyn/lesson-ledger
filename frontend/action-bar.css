@@ -42,3 +42,8 @@
 .ll-app .e4-detail .e4-inline-warning p{margin:0 0 6px}
 .ll-app .e4-detail .e4-inline-warning p:last-child{margin-bottom:0}
 .ll-app .e4-detail .e4-inline-warning button{margin-top:8px;min-height:42px;padding:8px 12px;border:1px solid currentColor;border-radius:8px;background:#fff;color:#242424}
+
+/* A shared action bar can host the shared FAB as a second, inline action. */
+.ll-app .ll-action-bar:has(>button.ll-fab){grid-template-columns:minmax(0,1fr) 56px;align-items:center;gap:12px}
+.ll-app .ll-action-bar:has(>button.ll-fab)>button:not(.ll-fab){background:#242424;color:#fff;min-height:56px}
+.ll-app .ll-action-bar>button.ll-fab,.ll-app:has(.ll-tabs.ll-hidden) .ll-action-bar>button.ll-fab{position:static;inset:auto;display:grid;place-items:center;width:56px;height:56px;min-width:56px;min-height:56px;padding:0;border:0;border-radius:50%;background:#242424;color:#fff;box-shadow:0 4px 14px #0004}
