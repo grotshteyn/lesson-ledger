@@ -1,3 +1,4 @@
+import {floatingAction} from '../frontend/floating-action.js?v=162';
 import {germanBackendError} from '../frontend/backend-errors.js';
 import {actionBar} from '../frontend/action-bar.js';
 // E2 Students screens. Mount only after the shell has selected the Schüler route.
@@ -93,7 +94,7 @@ export function mountStudents({root,supabase,onBack=()=>{},onLessonCreate=()=>{}
  async function list(){
    onSubpageChange(false);
   selected=null;const token=++sequence;
-  render(`<label class="e2-search">Suche<input id="e2-search" type="search" placeholder="Name oder Kurzname" value="${escape(search)}"></label><div id="e2-results" aria-live="polite"><p>Wird geladen …</p></div><p role="alert" class="e2-error"></p><div class="e2-floating"><button class="e2-primary" data-add>+ Schüler hinzufügen</button></div>`);
+  render(`<label class="e2-search">Suche<input id="e2-search" type="search" placeholder="Name oder Kurzname" value="${escape(search)}"></label><div id="e2-results" aria-live="polite"><p>Wird geladen …</p></div><p role="alert" class="e2-error"></p>${floatingAction('Schüler hinzufügen','data-add')}`);
   const searchInput=root.querySelector('#e2-search');
   searchInput.addEventListener('input',()=>{search=searchInput.value;refreshList()});
   bind('[data-add]',()=>create());
@@ -153,7 +154,7 @@ export function mountStudents({root,supabase,onBack=()=>{},onLessonCreate=()=>{}
     card('Zahlungspflichtige Person',`<dl>${detail('Name',v.payer_name)}${detail('E-Mail',v.payer_email)}${detail('Straße',payer.street)}${detail('PLZ',payer.postcode)}${detail('Ort',payer.city)}</dl>`,editButton('payer'))+
     card('Status',`<p>${escape(statusNames[status]||'Noch nicht begonnen')}</p>`,'<button type="button" class="e2-edit" data-status>Bearbeiten</button>')+
     card('Verlauf',`<ol class="e2-history">${(versions.data||[]).map(x=>`<li>Angaben gültig ab ${escape(dateLabel(x.effective_from))} · ${escape(studentPrice(x))}</li>`).join('')}${(events.data||[]).map(x=>`<li>${escape(x.event_type)} ab ${escape(dateLabel(x.effective_from))}</li>`).join('')}</ol>`):
-    `<div class="e2-lesson-actions"><button type="button" class="e2-primary" data-new-lesson>+ Stunde erfassen</button></div><div id="e2-lessons" aria-live="polite">Stunden werden geladen …</div>`}
+    `${floatingAction('Stunde erfassen','data-new-lesson')}<div id="e2-lessons" aria-live="polite">Stunden werden geladen …</div>`}
     <p role="alert" class="e2-error"></p>${actionBar('<button type="button" class="e2-primary" data-done>Fertig</button>',{count:1,context:'student-detail'})}`);
    bind('[data-done]',list);
    root.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>detailPage(id,b.dataset.tab)));
