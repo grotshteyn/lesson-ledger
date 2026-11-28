@@ -1,3 +1,4 @@
+import {floatingAction} from '../frontend/floating-action.js?v=162';
 import {germanBackendError} from '../frontend/backend-errors.js';
 import {actionBar} from '../frontend/action-bar.js';
 // E3 isolated UI. The integrator mounts this inside the shell's content root.
@@ -96,7 +97,7 @@ export function mountLessons({root,supabase,onBack=()=>{},onSubpageChange=()=>{}
       html('<header class="ll-heading"><h2>Stunden</h2><p class="ll-muted">'+lessons.length+' erfasste Stunden · alle Monate</p></header><div class="ll-groups">'+
         (groups.length?groups.map(g=>'<section><h3>'+esc(g.label)+'</h3><div class="ll-card">'+g.items.map(row).join('')+'</div></section>').join(''):
         '<p class="ll-card">Noch keine Stunden erfasst.</p>')+
-        '</div><div class="ll-floating">'+button('+ Stunde erfassen','new','ll-primary')+'</div>');
+        '</div>'+floatingAction('Stunde erfassen','data-action="new"'));
       actions();root.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openLesson(b.dataset.open,b.dataset.student));
     }catch(e){if(token===revision){html('<h2>Stunden</h2><p role="alert">'+esc(germanBackendError(e))+'</p>'+button('Erneut versuchen','reload'));actions();}}
   }
