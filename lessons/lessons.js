@@ -152,7 +152,7 @@ export function mountLessons({root,supabase,onBack=()=>{},onSubpageChange=()=>{}
       (original?'<section class="ll-history-section"><h3>Verlauf</h3><div id="ll-edit-history" role="status">Verlauf wird geladen …</div></section>':'')+
       (original&&!original.invoice_id?'<div class="ll-remove-row">'+button('Stunde entfernen','remove')+'</div>':'')+
       (original?.invoice_id?'<p class="ll-muted"><a href="#" data-action="invoice" style="color:inherit;text-decoration:underline">Rechnung öffnen</a></p>':'')+
-      '<p id="ll-error" role="alert"></p>'+actionBar(button('Abbrechen','list')+(original?.invoice_id?button('Fertig','list','ll-primary'):button('Fertig','save','ll-primary')),{context:'lesson-edit'}));
+      '<p id="ll-error" role="alert"></p>'+actionBar(original?.invoice_id?button('Zurück','list'):button('Abbrechen','list')+button('Speichern','save','ll-primary'),{count:original?.invoice_id?1:2,context:'lesson-edit'}));
     const dateInput=el('ll-date');
     const updateDate=(choice,openCalendar=false)=>{
       root.querySelectorAll('.ll-quick button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.action===choice)));
