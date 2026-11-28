@@ -208,7 +208,7 @@ try{
 }catch(e){failed=true;console.error(e.stack??e.message);}
 finally{
  for(const id of invoices){try{await cancel(id);}catch(e){failed=true;console.error('Cleanup invoice '+id+': '+e.message);}}
- for(const s of students){try{await rpc('set_student_status',{p_student_id:s,p_event:'end',p_effective_from:month});}catch(e){failed=true;console.error('Cleanup student '+s+': '+e.message);}}
+ for(const s of students){try{const state=await rpc('student_status_at',{p_student_id:s,p_at:month});if(state==='ended'||state==='removed')continue;await rpc('set_student_status',{p_student_id:s,p_event:'end',p_effective_from:month});}catch(e){failed=true;console.error('Cleanup student '+s+': '+e.message);}}
  console.log('Historical synthetic records retained; run '+tag);
 }
 if(failed)process.exitCode=1;
