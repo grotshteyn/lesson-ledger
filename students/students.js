@@ -1,3 +1,4 @@
+import {confirmAction} from '../frontend/confirmation.js?v=162-dialog';
 import {floatingAction} from '../frontend/floating-action.js?v=162';
 import {germanBackendError} from '../frontend/backend-errors.js';
 import {actionBar} from '../frontend/action-bar.js';
@@ -79,7 +80,7 @@ export function mountStudents({root,supabase,onBack=()=>{},onLessonCreate=()=>{}
  const render=html=>{if(!alive)return;root.innerHTML=`<div class="e2-screen">${html}</div>`;bindChoices(root);};
  const openEdit=(title,fields,hint)=>{
   const overlay=document.createElement('div');overlay.className='ll-settings-overlay';
-  overlay.innerHTML='<div class="ll-settings-sheet e2-student-sheet" role="dialog" aria-modal="true" aria-label="'+escape(title)+'"><form class="ll-setting-section"><h2>'+escape(title)+'</h2><div class="ll-student-sheet-body">'+fields+'<p class="ll-settings-hint">'+escape(hint)+'</p><p role="alert" class="ll-setting-error"></p></div><div class="ll-setting-actions"><button type="button" class="ll-setting-save ll-setting-secondary" data-cancel>Abbrechen</button><button type="submit" class="ll-setting-save">Speichern</button></div></form></div>';
+  overlay.innerHTML='<div class="ll-settings-sheet e2-student-sheet" role="dialog" aria-modal="true" aria-label="'+escape(title)+'"><form class="ll-setting-section"><h2>'+escape(title)+'</h2><div class="ll-student-sheet-body">'+fields+'<p class="ll-settings-hint">'+escape(hint)+'</p><p role="alert" class="ll-setting-error"></p></div>'+actionBar('<button type="button" data-cancel>Abbrechen</button><button type="submit">Speichern</button>',{context:'student-sheet'})+'</form></div>';
   const prior=document.activeElement,overflow=document.body.style.overflow;
   document.body.append(overlay);document.body.style.overflow='hidden';
   const close=()=>{overlay.remove();document.body.style.overflow=overflow;sheet=null;prior?.focus();};
@@ -128,7 +129,7 @@ export function mountStudents({root,supabase,onBack=()=>{},onLessonCreate=()=>{}
    const submit=form.querySelector('[type="submit"]');submit.disabled=true;
    try{
     const existing=(await Promise.all(['active','paused','ended'].map(p_status=>rpc('find_students',{p_query:name,p_status,p_at:today()})))).flat();
-    if(duplicateNames(existing,name)&&!confirm('Ein Schüler mit diesem Namen existiert bereits. Trotzdem hinzufügen?'))return;
+    if(duplicateNames(existing,name)&&!(await confirmAction('Ein Schüler mit diesem Namen existiert bereits. Trotzdem hinzufügen?',{title:'Schüler bereits vorhanden',action:'Hinzufügen'})))return;
     await rpc('create_student',{p_details:payload});await list();
    }catch(error){showError(error)}finally{if(submit.isConnected)submit.disabled=false}
   });
@@ -212,7 +213,7 @@ export function mountStudents({root,supabase,onBack=()=>{},onLessonCreate=()=>{}
    e.preventDefault();const event=fieldValue(form,'event'),at=fieldValue(form,'effective_from'),until=fieldValue(form,'pause_until');
    if(!at||until&&until<at)return showError('Bitte die Gültigkeitsdaten prüfen.');
    if(v.billing_mode==='monthly_flat'&&at.slice(-2)!=='01')return showError('Monatspauschalen beginnen am Monatsersten.');
-   if(!confirm('Statusänderung speichern?'))return;
+   if(!(await confirmAction('Statusänderung speichern?',{action:'Speichern'})))return;
    const submit=form.querySelector('[type="submit"]');submit.disabled=true;
    try{await rpc('set_student_status',{p_student_id:id,p_event:event,p_effective_from:at,p_pause_until:event==='pause'&&until?until:null});sheet?.close();await detailPage(id,'details')}
    catch(error){showError(error)}finally{if(submit.isConnected)submit.disabled=false}
