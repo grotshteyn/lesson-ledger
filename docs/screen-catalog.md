@@ -4,7 +4,7 @@ Stand: 2026-11-28. Basis: Quellcode auf main nach #162 (14c05d48daa505870bd5d8da
 
 ## Verbindliche UI-Regeln
 - Hauptübersichten Stunden, Schüler, Rechnungen: gemeinsamer FAB, schwarz, weißes Plus, 56 × 56 px, fixed rechts unten oberhalb der Hauptnavigation.
-- Unterseiten und Dialoge: gemeinsame actionBar, kein FAB. Ein einzelner Navigationsbutton weiß, volle Breite. Zwei Buttons gleich breit: links weiß Zurück/Abbrechen, rechts schwarz konkrete Aktion. Mindesthöhe 48 px, deaktivierte Aktionen erkennbar.
+- Unterseiten und Dialoge: gemeinsame actionBar, kein FAB. Ein einzelner Navigationsbutton weiß, volle Breite. Zwei Buttons gleich breit: links weiß Zurück/Abbrechen, rechts schwarz konkrete Aktion. Feste Höhe 48 px (auch bei zwei Textzeilen), Schriftgröße 16 px, Zeilenhöhe 18 px, Schriftgewicht 700, Radius 10 px, Rahmen 2 px. Text vertikal zentriert, keine dynamische Schriftverkleinerung. Deaktivierte Aktionen erkennbar.
 - Action Bar im Inhaltsfluss direkt nach kurzem Inhalt; bei langem Inhalt sticky unten. Keine Überlagerung von Inhalt, Tastatur oder Safe Area.
 - Hauptnavigation nur auf Hauptübersichten; Rückkehr zum passenden Ausgangskontext.
 - Dialoge: Abbrechen ohne Änderung; explizite Bestätigung bei verbindlichen Aktionen; Fokus und Tastatur prüfen.
@@ -93,7 +93,7 @@ Kästchen pro Testlauf neu kopieren; nicht als bereits bestanden verstehen. Pro 
 
 ### X – Querschnittstests
 - [ ] X01 Android, iOS, Desktop: schmal/breit, Hoch-/Querformat
-- [ ] X02 Kurzer Inhalt: Action Bar direkt nach Inhalt
+- [ ] X02 Kurzer Inhalt: Action Bar direkt nach Inhalt; ein- und zweizeilige Buttons exakt 48 px hoch, Schrift 16 px, kein Textüberlauf
 - [ ] X03 Langer Inhalt: Action Bar haftet unten, letzter Inhalt erreichbar
 - [ ] X04 FAB: feste Position beim Scrollen, gleiche Geometrie in allen drei Übersichten
 - [ ] X05 Bildschirmtastatur: Eingaben und Aktionen erreichbar
