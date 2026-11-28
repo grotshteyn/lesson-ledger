@@ -1,3 +1,4 @@
+import {actionBar} from './action-bar.js';
 // Shared editable billing sections for Settings and invoice bottom sheets.
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c]));
 export const sectionFields=(section,s={})=>{
@@ -12,7 +13,7 @@ export const sectionFields=(section,s={})=>{
  return '';
 };
 export const sectionTitle=section=>section==='account'?'Konto':section==='payer'?'Zahlungspflichtige Person':section==='contact'?'Kontaktinformationen':'Zahlungsinformationen';
-export const sectionForm=(section,s)=>'<form class="ll-setting-section" data-section="'+section+'"><h2>'+sectionTitle(section)+'</h2>'+sectionFields(section,s)+'<p class="ll-setting-error" role="alert"></p><div class="ll-setting-actions"><button class="ll-setting-save ll-setting-secondary" type="button" data-sheet-cancel>Abbrechen</button><button class="ll-setting-save" type="submit">Speichern</button></div></form>';
+export const sectionForm=(section,s)=>'<form class="ll-setting-section" data-section="'+section+'"><h2>'+sectionTitle(section)+'</h2>'+sectionFields(section,s)+'<p class="ll-setting-error" role="alert"></p>'+actionBar('<button type="button" data-sheet-cancel>Abbrechen</button><button type="submit">Speichern</button>',{context:'settings-edit'})+'</form>';
 export const parseSection=(form,section,previous={})=>{
  const value=name=>form.elements.namedItem(name)?.value.trim()||'';
  const changes={};
