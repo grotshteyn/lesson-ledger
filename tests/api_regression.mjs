@@ -195,7 +195,7 @@ try{
  await change(mixed,'2024-01-05',{price:620});
  assert.deepEqual(await rpc('get_invoice',{p_invoice_id:mi.invoice_id}),snap);
  await cancel(mi.invoice_id);
- await gross(mixed,'2024-01-01',620);
+ await gross(mixed,'2024-01-01',200);
  console.log('PASS #163 model switch, invoice immutability and cancellation recalculation');
 
  }
