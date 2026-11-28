@@ -1,6 +1,12 @@
 name: API regression (test account)
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'tests/**'
+      - 'supabase/migrations/**'
+      - '.github/workflows/api-regression.yml'
 permissions:
   contents: read
 concurrency:
