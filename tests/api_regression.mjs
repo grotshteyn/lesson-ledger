@@ -207,7 +207,9 @@ try{
  await cancel(b.invoice_id);await gross(s,past,90);await gross(s,month,30);
  console.log('PASS supplemental allocation, replay, cancellation');
  const f=await student('monthly_flat',120);
- await gross(f,past,120);
+ const full=await gross(f,past,120);
+ assert.equal(full.lines.length,1);
+ assert.equal(full.lines[0].description,'Monatspauschale '+past.slice(5,7)+'.'+past.slice(0,4));
  const c=await issue(f,past);await gross(f,past,0);
  await cancel(c.invoice_id);await gross(f,past,120);
  const e=await issue(f,past);assert.notEqual(c.invoice_id,e.invoice_id);
@@ -310,7 +312,11 @@ try{
   const a=await student('monthly_flat',days*10,day(m,3));
   await status(a,'pause',day(m,5),day(m,8));
   await status(a,'pause',day(m,12),day(m,14));
-  await gross(a,m,(days-7)*10);
+  const partial=await gross(a,m,(days-7)*10);
+  assert.equal(partial.lines.length,3);
+  assert.deepEqual(partial.lines.map(x=>Number(x.gross_amount)),[20,40,(days-13)*10]);
+  assert(partial.lines.every(x=>x.description.includes('von '+days+' Tagen')));
+  const partialInvoice=await issue(a,m);await cancel(partialInvoice.invoice_id);
   await rejects(()=>log(a,day(m,4),10),/Monthly flat/);
   await log(a,day(m,5),25);
   await log(a,day(m,1),15);
