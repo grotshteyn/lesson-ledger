@@ -171,28 +171,28 @@ export function mountStudents({root,supabase,onBack=()=>{},onLessonCreate=()=>{}
   if(!alive||token!==sequence)return;
   if(response.error){box.textContent=germanBackendError(response.error);return}
   const groups=groupLessons(response.data||[]);
-  box.innerHTML=groups.length?groups.map(g=>card(new Date(g.month+'-01T12:00:00').toLocaleDateString('de-DE',{month:'long',year:'numeric'}),g.items.map(l=>`<button class="e2-student-row" data-lesson="${escape(l.id)}"><span class="e2-row-main"><strong>${escape(dateLabel(l.lesson_date))}</strong><small>${escape(l.status==='held'?'Gehalten':l.status==='cancelled_billable'?'Spät abgesagt':'Abgesagt')} · ${escape(l.minutes)} Min.${l.invoice_id?' · Abgerechnet':''}</small></span><span class="e2-row-price">${escape(l.billing_mode==='monthly_flat'?'monatlich':money(l.charge_override==='not_charged'?0:l.rate))}</span></button>`).join(''))).join(''):'<p class="e2-muted">Noch keine Stunden erfasst.</p>';
+  box.innerHTML=groups.length?groups.map(g=>card(new Date(g.month+'-01T12:00:00').toLocaleDateString('de-DE',{month:'long',year:'numeric'}),g.items.map(l=>`<button class="e2-student-row" data-lesson="${escape(l.id)}"><span class="e2-row-main"><strong>${escape(dateLabel(l.lesson_date))}</strong><small>${escape(l.status==='held'?'Gehalten':l.status==='cancelled_billable'?'Spät abgesagt':'Abgesagt')} · ${escape(l.minutes)} Min.${l.invoice_id?' · Abgerechnet':''}</small></span><span class="e2-row-price">${escape(l.billing_mode==='monthly_flat'&&Number(l.rate)===0?'monatlich':money(l.charge_override==='not_charged'?0:l.rate))}</span></button>`).join(''))).join(''):'<p class="e2-muted">Noch keine Stunden erfasst.</p>';
   box.querySelectorAll('[data-lesson]').forEach(b=>b.addEventListener('click',()=>onLessonOpen(b.dataset.lesson,id)));
  }
  function editSection(id,v,section){
   const address=v.payer_address||{};
-  const basics=`<p class="e2-muted">Name: ${escape(v.student_name)} (nicht bearbeitbar)</p>`+input('nickname','Kurzname',v.nickname)+input('subject','Fach',v.subject,'text',true);
+  const basics=input('student_name','Name',v.student_name,'text',true)+input('nickname','Kurzname',v.nickname)+input('subject','Fach',v.subject,'text',true);
   const pricing=lessonLength(v.minutes)+billingChoice(v.billing_mode)+input('price',v.billing_mode==='monthly_flat'?'Monatspauschale (€)':'Preis pro Stunde (€)',v.billing_mode==='monthly_flat'?v.monthly_fee:v.rate,'number',true)+locationChoice(v.location);
   const payer=input('payer_name','Name',v.payer_name,'text',true)+input('payer_email','E-Mail',v.payer_email,'email')+input('payer_street','Straße',address.street)+input('payer_postcode','PLZ',address.postcode)+input('payer_city','Ort',address.city);
   const labels={basics:'Grundlagen',pricing:'Stunden und Preis',payer:'Zahlungspflichtige Person'};
-  const effective=v.billing_mode==='monthly_flat'&&section==='pricing'&&today().slice(-2)!=='01'?nextMonthStart(today()):today();
-  const editForm=openEdit(labels[section],{basics,pricing,payer}[section]+(section==='pricing'?effectiveChoice(effective):input('effective_from','Gültig ab',effective,'date',true)),'Änderungen werden versioniert. Bereits abgerechnete Stunden bleiben unverändert.');
+  const effective=today();
+  const editForm=openEdit(labels[section],{basics,pricing,payer}[section]+(section==='pricing'?effectiveChoice(effective):input('effective_from','Gültig ab',effective,'date',true)),'Änderungen werden versioniert. Alle bereits erfassten Stunden bleiben unverändert.');
   editForm.addEventListener('submit',async e=>{
    e.preventDefault();const form=e.currentTarget,at=fieldValue(form,'effective_from'),changes={};
    if(!at)return showError('Bitte ein Gültigkeitsdatum angeben.');
-   if(section==='basics'){Object.assign(changes,basicsChanges({nickname:fieldValue(form,'nickname'),subject:fieldValue(form,'subject')}));if(!changes.subject)return showError('Fach ist erforderlich.')}
+   if(section==='basics'){Object.assign(changes,basicsChanges({nickname:fieldValue(form,'nickname'),subject:fieldValue(form,'subject')}));changes.student_name=fieldValue(form,'student_name');if(!changes.subject||!changes.student_name)return showError('Name und Fach sind erforderlich.')}
    if(section==='payer'){changes.payer_name=fieldValue(form,'payer_name');changes.payer_email=fieldValue(form,'payer_email');changes.payer_address={...address,street:fieldValue(form,'payer_street'),postcode:fieldValue(form,'payer_postcode'),city:fieldValue(form,'payer_city')};if(!changes.payer_name||!emailValid(changes.payer_email))return showError('Bitte Name und E-Mail prüfen.')}
    if(section==='pricing'){
     changes.minutes=number(form,'minutes');changes.location=fieldValue(form,'location');
     if(!Number.isInteger(changes.minutes)||changes.minutes<=0)return showError('Die Dauer muss eine positive ganze Zahl sein.');
     changes.billing_mode=fieldValue(form,'billing_mode');changes.price=String(number(form,'price'));
     if(!(Number(changes.price)>0))return showError('Bitte einen Preis größer als null angeben.');
-    if((v.billing_mode==='monthly_flat'||changes.billing_mode==='monthly_flat')&&at.slice(-2)!=='01')return showError('Monatspauschalen können nur am Monatsersten geändert werden.');
+
    }
    const submit=form.querySelector('[type="submit"]');submit.disabled=true;
    try{
@@ -206,13 +206,13 @@ export function mountStudents({root,supabase,onBack=()=>{},onLessonCreate=()=>{}
   });
  }
  function editStatus(id,v,current){
-  const effective=v.billing_mode==='monthly_flat'&&today().slice(-2)!=='01'?nextMonthStart(today()):today();
-  const form=openEdit('Status ändern',select('event','Aktion',[['pause','Pausieren'],['restart','Wieder starten'],['end','Beenden']],current==='paused'||current==='ended'?'restart':'pause')+input('effective_from','Gültig ab',effective,'date',true)+input('pause_until','Pause bis (optional)','','date'),'Bei Monatspauschalen beginnen Statusänderungen am Monatsersten.');
+  const effective=today();
+  const form=openEdit('Status ändern',select('event','Aktion',[['pause','Pausieren'],['restart','Wieder starten'],['end','Beenden']],current==='paused'||current==='ended'?'restart':'pause')+input('effective_from','Gültig ab',effective,'date',true)+input('pause_until','Pause bis (optional)','','date'),'Statusänderungen gelten einschließlich des gewählten Datums.');
   const update=()=>{form.elements.pause_until.closest('label').hidden=form.elements.event.value!=='pause'};form.elements.event.addEventListener('change',update);update();
   form.addEventListener('submit',async e=>{
    e.preventDefault();const event=fieldValue(form,'event'),at=fieldValue(form,'effective_from'),until=fieldValue(form,'pause_until');
    if(!at||until&&until<at)return showError('Bitte die Gültigkeitsdaten prüfen.');
-   if(v.billing_mode==='monthly_flat'&&at.slice(-2)!=='01')return showError('Monatspauschalen beginnen am Monatsersten.');
+
    if(!(await confirmAction('Statusänderung speichern?',{action:'Speichern'})))return;
    const submit=form.querySelector('[type="submit"]');submit.disabled=true;
    try{await rpc('set_student_status',{p_student_id:id,p_event:event,p_effective_from:at,p_pause_until:event==='pause'&&until?until:null});sheet?.close();await detailPage(id,'details')}
