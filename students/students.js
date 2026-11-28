@@ -89,7 +89,7 @@ export function mountStudents({root,supabase,onBack=()=>{},onLessonCreate=()=>{}
  const showError=error=>{const el=(sheet?.overlay||root).querySelector('[role="alert"]');if(el)el.textContent=germanBackendError(error)};
  const rpc=async(name,args)=>{const {data,error}=await supabase.rpc(name,args);if(error)throw error;return data};
  const backButton='<button type="button" class="e2-back" data-back aria-label="Zurück">‹</button>';
- const footer=(save='Fertig')=>actionBar(`<button type="button" class="e2-secondary" data-cancel>Abbrechen</button><button class="e2-primary" type="submit">${save}</button>`,{context:'student-edit'});
+ const footer=(save='Speichern')=>actionBar(`<button type="button" class="e2-secondary" data-cancel>Abbrechen</button><button class="e2-primary" type="submit">${save}</button>`,{context:'student-edit'});
  const loading=()=>render('<p role="status">Wird geladen …</p>');
  async function list(){
    onSubpageChange(false);
@@ -115,7 +115,7 @@ export function mountStudents({root,supabase,onBack=()=>{},onLessonCreate=()=>{}
  function create(prefill=''){
    onSubpageChange(true);
   ++sequence;
-  render(`<header class="e2-heading"><h1>Schüler hinzufügen</h1></header><form id="e2-form">${card('Grundlagen',input('student_name','Name *',prefill,'text',true)+input('nickname','Kurzname')+input('subject','Fach *','','text',true))}${card('Stunden und Preis',lessonLength(45)+billingChoice('per_lesson')+input('price','Preis pro Stunde (€) *','','number',true)+locationChoice('')+input('start_date','Erste Stunde ab *',today(),'date',true))}${card('Zahlungspflichtige Person (optional)','<label class="e2-check"><input name="student_pays" type="checkbox"> Schüler bezahlt selbst</label>'+input('payer_name','Name der zahlenden Person')+input('payer_email','E-Mail','','email')+input('payer_street','Straße und Hausnummer')+input('payer_postcode','Postleitzahl')+input('payer_city','Ort'))}<p role="alert" class="e2-error"></p>${footer('Fertig')}</form>`);
+  render(`<header class="e2-heading"><h1>Schüler hinzufügen</h1></header><form id="e2-form">${card('Grundlagen',input('student_name','Name *',prefill,'text',true)+input('nickname','Kurzname')+input('subject','Fach *','','text',true))}${card('Stunden und Preis',lessonLength(45)+billingChoice('per_lesson')+input('price','Preis pro Stunde (€) *','','number',true)+locationChoice('')+input('start_date','Erste Stunde ab *',today(),'date',true))}${card('Zahlungspflichtige Person (optional)','<label class="e2-check"><input name="student_pays" type="checkbox"> Schüler bezahlt selbst</label>'+input('payer_name','Name der zahlenden Person')+input('payer_email','E-Mail','','email')+input('payer_street','Straße und Hausnummer')+input('payer_postcode','Postleitzahl')+input('payer_city','Ort'))}<p role="alert" class="e2-error"></p>${footer('Speichern')}</form>`);
   bind('[data-back]',list);bind('[data-cancel]',list);
   root.querySelector('[name="student_pays"]').addEventListener('change',e=>{const form=e.target.form;form.elements.payer_name.value=e.target.checked?form.elements.student_name.value:'';form.elements.payer_name.disabled=e.target.checked});
   root.querySelector('#e2-form').addEventListener('submit',async e=>{
@@ -155,7 +155,7 @@ export function mountStudents({root,supabase,onBack=()=>{},onLessonCreate=()=>{}
     card('Status',`<p>${escape(statusNames[status]||'Noch nicht begonnen')}</p>`,'<button type="button" class="e2-edit" data-status>Bearbeiten</button>')+
     card('Verlauf',`<ol class="e2-history">${(versions.data||[]).map(x=>`<li>Angaben gültig ab ${escape(dateLabel(x.effective_from))} · ${escape(studentPrice(x))}</li>`).join('')}${(events.data||[]).map(x=>`<li>${escape(x.event_type)} ab ${escape(dateLabel(x.effective_from))}</li>`).join('')}</ol>`):
     `<div id="e2-lessons" aria-live="polite">Stunden werden geladen …</div>`}
-    <p role="alert" class="e2-error"></p>${actionBar('<button type="button" class="e2-primary" data-done>Fertig</button>'+(!isDetails?floatingAction('Stunde erfassen','data-new-lesson'):''),{count:isDetails?1:2,context:'student-detail'})}`);
+    <p role="alert" class="e2-error"></p>${actionBar('<button type="button" class="e2-secondary" data-done>Zurück</button>'+(!isDetails?'<button type="button" class="e2-primary" data-new-lesson>Neue Stunde</button>':''),{count:isDetails?1:2,context:'student-detail'})}`);
    bind('[data-done]',list);
    root.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>detailPage(id,b.dataset.tab)));
    root.querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>editSection(id,v,b.dataset.edit)));
