@@ -1,6 +1,6 @@
 import {sectionSummary,openSectionSheet,saveBillingSection,parseSection} from './frontend/settings-sections.js?v=numbering-payment-89';
 import {shellMarkup,bindShell} from './frontend/shell.js?v=fab-162';
-import {mountStudents} from './students/students.js?v=fab-162';
+import {mountStudents} from './students/students.js?v=fab-162-detail';
 import {mountLessons} from './lessons/lessons.js?v=fab-162';
 import {mountInvoices,supabaseInvoiceAdapter} from './invoices/invoices.js?v=fab-162';
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.57.0';
