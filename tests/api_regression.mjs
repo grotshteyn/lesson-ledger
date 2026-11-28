@@ -26,12 +26,160 @@ const month=today.slice(0,7)+'-01';
 const d=new Date(month+'T00:00:00Z');d.setUTCMonth(d.getUTCMonth()-1);
 const past=d.toISOString().slice(0,10);
 const tag='REGRESSION '+randomUUID();
+// Fictional fixture identities; no real contact data. Run UUID remains in logs only.
+const profiles=[
+  [
+    "Lena Hoffmann",
+    "Julia Hoffmann",
+    "Mathematik",
+    "Lindenweg 12",
+    "60433",
+    "Frankfurt am Main"
+  ],
+  [
+    "Emil Weber",
+    "Martin Weber",
+    "Englisch",
+    "Ahornstraße 8",
+    "64283",
+    "Darmstadt"
+  ],
+  [
+    "Mia Schneider",
+    "Anna Schneider",
+    "Deutsch",
+    "Rosenweg 24",
+    "63065",
+    "Offenbach am Main"
+  ],
+  [
+    "Noah Fischer",
+    "Daniel Fischer",
+    "Mathematik",
+    "Buchenstraße 17",
+    "65185",
+    "Wiesbaden"
+  ],
+  [
+    "Sophie Wagner",
+    "Katharina Wagner",
+    "Französisch",
+    "Gartenstraße 9",
+    "55116",
+    "Mainz"
+  ],
+  [
+    "Paul Becker",
+    "Thomas Becker",
+    "Physik",
+    "Birkenweg 5",
+    "61348",
+    "Bad Homburg"
+  ],
+  [
+    "Clara Schulz",
+    "Eva Schulz",
+    "Englisch",
+    "Feldstraße 31",
+    "61118",
+    "Bad Vilbel"
+  ],
+  [
+    "Jonas Richter",
+    "Michael Richter",
+    "Chemie",
+    "Wiesenweg 14",
+    "63450",
+    "Hanau"
+  ],
+  [
+    "Emma Klein",
+    "Laura Klein",
+    "Deutsch",
+    "Parkstraße 22",
+    "65760",
+    "Eschborn"
+  ],
+  [
+    "Leon Wolf",
+    "Stefan Wolf",
+    "Mathematik",
+    "Mühlenweg 6",
+    "63263",
+    "Neu-Isenburg"
+  ],
+  [
+    "Hannah Neumann",
+    "Sarah Neumann",
+    "Biologie",
+    "Schulstraße 19",
+    "61440",
+    "Oberursel"
+  ],
+  [
+    "Felix Braun",
+    "Andreas Braun",
+    "Physik",
+    "Eichenweg 11",
+    "63303",
+    "Dreieich"
+  ],
+  [
+    "Amelie Krüger",
+    "Nina Krüger",
+    "Englisch",
+    "Bergstraße 27",
+    "65812",
+    "Bad Soden"
+  ],
+  [
+    "Oskar Hartmann",
+    "Christian Hartmann",
+    "Mathematik",
+    "Kirchweg 4",
+    "65719",
+    "Hofheim am Taunus"
+  ],
+  [
+    "Ida Lange",
+    "Susanne Lange",
+    "Deutsch",
+    "Talstraße 16",
+    "65428",
+    "Rüsselsheim am Main"
+  ],
+  [
+    "Theo Schmitt",
+    "Markus Schmitt",
+    "Französisch",
+    "Kastanienweg 7",
+    "63128",
+    "Dietzenbach"
+  ],
+  [
+    "Marie Werner",
+    "Sandra Werner",
+    "Mathematik",
+    "Lessingstraße 23",
+    "60316",
+    "Frankfurt am Main"
+  ],
+  [
+    "Ben König",
+    "Alexander König",
+    "Englisch",
+    "Goethestraße 18",
+    "60313",
+    "Frankfurt am Main"
+  ]
+];
 const students=[];
 const invoices=new Set();
 const preview=(s,m)=>rpc('get_invoice_preview',{p_student_id:s,p_billing_month:m});
 async function gross(s,m,n){const p=await preview(s,m);assert.equal(Number(p.gross_amount),n);return p;}
 async function student(mode,price,start=past){
- const s=await rpc('create_student',{p_details:{student_name:tag+' '+mode,subject:'Regression',start_date:start,minutes:60,lessons_per_week:1,billing_mode:mode,price,payer_name:'Synthetic payer',payer_address:{street:'Test 1',postcode:'12345',city:'Test'},location:'online'}});
+ const [student_name,payer_name,subject,street,postcode,city]=profiles[students.length];
+ const s=await rpc('create_student',{p_details:{student_name,subject,start_date:start,minutes:60,lessons_per_week:1,billing_mode:mode,price,payer_name,payer_email:'familie.'+student_name.split(' ').at(-1).toLowerCase().replace('ü','ue')+'@example.com',payer_address:{street,postcode,city},location:'online'}});
  students.push(s);console.log('Created test student '+s);return s;
 }
 async function lesson(s,date,rate){return rpc('log_lesson_v2',{p_student_id:s,p_lesson_date:date,p_rate:rate,p_minutes:60,p_status:'held',p_confirm_duplicate:true,p_idempotency_key:randomUUID()});}
@@ -174,10 +322,10 @@ try{
  }
  const a=await student('per_lesson',40);
  const futureDate=shift(month,2);
- await change(a,futureDate,{student_name:'Future name',nickname:'Future nick',price:70,subject:'Future subject'});
- await change(a,day(past,15),{student_name:'New name',price:55,payer_name:'New payer'});
+ await change(a,futureDate,{student_name:'Marie Werner-Schulz',nickname:'Mia',price:70,subject:'Physik'});
+ await change(a,day(past,15),{student_name:'Marie Schulz',price:55,payer_name:'Sandra Schulz'});
  const fd=await details(a,futureDate);
- assert.equal(fd.student_name,'New name');assert.equal(Number(fd.rate),55);assert.equal(fd.nickname,'Future nick');assert.equal(fd.subject,'Future subject');assert.equal(fd.payer_name,'New payer');
+ assert.equal(fd.student_name,'Marie Schulz');assert.equal(Number(fd.rate),55);assert.equal(fd.nickname,'Mia');assert.equal(fd.subject,'Physik');assert.equal(fd.payer_name,'Sandra Schulz');
  await log(a,day(past,16),null);
  await change(a,day(past,15),{price:80});
  await gross(a,past,55);
