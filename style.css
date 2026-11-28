@@ -80,12 +80,9 @@ body:has(.ll-app) .shell{max-width:680px;padding:0;min-height:100dvh}
 .ll-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:54px;border:0;background:transparent;border-radius:9px;color:#606060;font-size:13px}
 .ll-tab span:first-child{font-size:21px;line-height:1.1}
 .ll-tab[aria-current=page]{color:#242424;font-weight:750}
-.ll-floating-action{position:fixed;z-index:9;bottom:calc(78px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:min(calc(100% - 40px),400px);min-height:52px;border:0;border-radius:28px;background:#242424;color:#fff;font-weight:700;padding:12px 20px;box-shadow:0 3px 12px #0002}
-.ll-app:has(.ll-floating-action){padding-bottom:calc(160px + env(safe-area-inset-bottom,0px))}
-.ll-settings:focus-visible,.ll-tab:focus-visible,.ll-floating-action:focus-visible{outline:3px solid #555;outline-offset:2px}
 .ll-empty{text-align:center;padding:48px 12px}.ll-empty h2{font-size:21px}.ll-empty p{color:#606060;line-height:1.5}
 .ll-content .student-item{min-width:0}.ll-content .student-item>span:first-child{min-width:0;overflow-wrap:anywhere}
-@media(max-width:380px){.ll-header{padding:12px 16px}.ll-content{padding:16px}.ll-header h1{font-size:23px}.ll-floating-action{width:calc(100% - 32px)}}
+@media(max-width:380px){.ll-header{padding:12px 16px}.ll-content{padding:16px}.ll-header h1{font-size:23px}}
 
 .ll-hidden{display:none!important}
 .ll-module-root{min-height:0}
@@ -118,7 +115,6 @@ body:has(.ll-app) .shell{max-width:680px;padding:0;min-height:100dvh}
 .ll-app .ll-tab{flex:1;min-height:56px;gap:0;padding:0;border:0;border-top:3px solid transparent;border-radius:0;font-size:13px;font-weight:500;color:#555}
 .ll-app .ll-tab[aria-current="page"]{border-top-color:#222;color:#222;font-weight:700}
 .ll-app .ll-tab span:first-child{display:none}
-.ll-app .ll-floating-action{bottom:92px;width:72vw;max-width:280.8px;height:56px;min-height:56px;font-size:17px;box-shadow:0 4px 14px #0004}
 .ll-app .ll-content:has(.ll-invoices-empty){padding-bottom:0}
 .ll-app .ll-invoices-empty{min-height:calc(100dvh - 150px);padding:24px 12px}
 .ll-app .ll-invoices-message{max-width:300px}
@@ -133,7 +129,6 @@ body:has(.ll-app) .shell{max-width:680px;padding:0;min-height:100dvh}
 .ll-app .ll-tab[aria-current="page"]{font-size:15px}
 .ll-app .ll-invoices-message p{font-size:16px}
 .ll-app .ll-invoices-message h2{font-size:20px}
-.ll-app .ll-floating-action{font-size:17px}
 @media(max-width:380px){.ll-app .ll-tab{font-size:15px}}
 
 .ll-app .ll-settings{width:auto;min-width:74px;height:44px;padding:0 10px;font-size:14px;font-weight:600;line-height:1.2;white-space:nowrap}
@@ -189,10 +184,6 @@ body:has(.ll-app) .shell{max-width:680px;padding:0;min-height:100dvh}
 .ll-app .e4 .e4-detail .e4-foot:has(>button:only-child){position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,680px);padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));background:#fff;z-index:11}
 .ll-app .e4 .e4-detail .e4-foot>button:only-child{width:100%;min-height:48px;border:2px solid #242424;border-radius:10px;background:#242424;color:#fff;box-shadow:none;font:700 15px/1.25 Inter,system-ui,sans-serif}
 /* Keep the prominent overview CTA floating above the bottom tab bar. */
-.ll-app>.ll-floating-action{position:fixed;z-index:11;bottom:92px}
-.ll-app:has(>.ll-floating-action) .ll-content .ll-unified-actions{z-index:8}
-
-
 /* Unified inline settings and invoice section bottom sheets */
 .ll-settings-page{max-width:580px;margin:0 auto;padding:18px 20px 110px;background:#f4f4f3;min-height:100dvh;font-family:Inter,system-ui,sans-serif}
 .ll-settings-heading{display:flex;align-items:center;justify-content:space-between;margin:4px 0 24px}
@@ -262,3 +253,10 @@ body.settings-screen .shell{max-width:680px;padding:0}
 .ll-app .ll-tab span:first-child{display:flex;align-items:center;justify-content:center;line-height:1}
 .ll-app .ll-tab{gap:3px}
 .ll-app .ll-tabs{padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+
+/* Shared overview FAB: one geometry for all modules. */
+.ll-app button.ll-fab{position:fixed;z-index:9;right:max(20px,calc((100% - 680px)/2 + 20px));bottom:calc(88px + env(safe-area-inset-bottom,0px));display:grid;place-items:center;width:56px;height:56px;min-width:56px;min-height:56px;padding:0;border:0;border-radius:50%;background:#242424;color:#fff;box-shadow:0 4px 14px #0004;touch-action:manipulation}
+.ll-app:has(.ll-tabs.ll-hidden) button.ll-fab{bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+.ll-app button.ll-fab:disabled{background:#999;color:#fff;box-shadow:none;opacity:.6}
+.ll-app button.ll-fab:focus-visible{outline:3px solid #707070;outline-offset:3px}
+.ll-app:has(.ll-fab) .ll-content{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
