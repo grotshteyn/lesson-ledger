@@ -16,8 +16,6 @@
 .ll-list-row b{flex-shrink:0;white-space:nowrap}
 .ll-btn{border:1px solid #bcbcb9;border-radius:10px;padding:10px 15px;background:#fff;color:#242424;font-weight:600}
 .ll-primary{background:#242424;color:#fff;border-color:#242424}
-.ll-floating{position:sticky;bottom:calc(80px + env(safe-area-inset-bottom));display:flex;justify-content:center;margin-top:18px}
-.ll-floating .ll-btn{border-radius:28px;box-shadow:0 4px 16px #0002}
 .ll-actions{display:flex;gap:10px;margin-top:20px;padding-bottom:env(safe-area-inset-bottom)}
 .ll-actions>*{flex:1;min-width:0}
 .ll-field{display:block;margin:16px 0;color:#606060}
@@ -58,8 +56,6 @@
 .ll-app .ll-lessons .ll-list-row strong{font-size:14px;font-weight:500;line-height:20px}
 .ll-app .ll-lessons .ll-list-row small{font-size:12px;line-height:16px;margin-top:2px}
 .ll-app .ll-lessons .ll-list-row b{font-size:15px;font-weight:500}
-.ll-app .ll-lessons .ll-floating{position:fixed;bottom:92px;left:50%;transform:translateX(-50%);z-index:9;margin:0;width:72vw;max-width:280.8px}
-.ll-app .ll-lessons .ll-floating .ll-btn{height:56px;min-height:56px;width:100%;border:0;border-radius:28px;background:#222;color:#fff;font-size:17px;font-weight:700;box-shadow:0 4px 14px #0004}
 .ll-app .ll-lessons:has(#ll-date){padding-top:20px;padding-bottom:120px}
 .ll-app .ll-lessons:has(#ll-date) .ll-heading{margin-bottom:20px}
 .ll-app .ll-lessons:has(#ll-date) .ll-card{border:0;border-radius:0;background:transparent;overflow:visible;margin-bottom:20px}
