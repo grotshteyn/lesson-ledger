@@ -1,15 +1,15 @@
 /* Shared action bar. One source of truth for detail/edit footer geometry.
    Rendered by frontend/action-bar.js; screen modules supply only buttons. */
-.ll-app .ll-action-bar{
+.ll-action-bar{
  box-sizing:border-box;width:100%;max-width:100%;min-width:0;
  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
  margin:20px 0 0;padding:12px 0 calc(16px + env(safe-area-inset-bottom,0px));
  background:#f4f4f3;z-index:12;
 }
-.ll-app .ll-action-bar--bottom{position:sticky;bottom:0;left:auto;right:auto;transform:none}
-.ll-app .ll-action-bar--inline{position:static}
-.ll-app .ll-action-bar--1{grid-template-columns:minmax(0,1fr)}
-.ll-app .ll-action-bar>button{
+.ll-action-bar--bottom{position:sticky;bottom:0;left:auto;right:auto;transform:none}
+.ll-action-bar--inline{position:static}
+.ll-action-bar--1{grid-template-columns:minmax(0,1fr)}
+.ll-action-bar>button{
  box-sizing:border-box;display:block;position:static;
  width:100%;max-width:100%;min-width:0;min-height:48px;height:auto;
  margin:0;padding:10px 6px;
@@ -19,17 +19,17 @@
  text-align:center;white-space:normal;overflow-wrap:break-word;
  overflow:visible;text-overflow:clip;cursor:pointer;
 }
-.ll-app .ll-action-bar>button:last-child{background:#242424;color:#fff}
-.ll-app .ll-action-bar>button:disabled{background:#d6d6d2;color:#555;border-color:#d6d6d2;opacity:1}
-.ll-app .ll-action-bar:has(>button:only-child)>button{background:#242424;color:#fff}
-.ll-app .ll-action-bar>button:focus-visible{outline:3px solid #707070;outline-offset:2px}
+.ll-action-bar--2>button:last-child{background:#242424;color:#fff}
+.ll-action-bar>button:disabled{background:#d6d6d2;color:#555;border-color:#d6d6d2;opacity:1}
+.ll-action-bar--1>button{background:#fff;color:#242424}
+.ll-action-bar>button:focus-visible{outline:3px solid #707070;outline-offset:2px}
 .ll-app .e4-detail>.ll-action-bar{background:#f4f4f3}
 .ll-app .e4-detail{min-width:0;max-width:100%}
 .ll-app .e4:has(.e4-detail){min-width:0;max-width:100%}
 .ll-app .e2-screen,.ll-app .ll-lessons{min-width:0}
 @media(max-width:380px){
- .ll-app .ll-action-bar{gap:8px}
- .ll-app .ll-action-bar>button{padding-inline:4px}
+ .ll-action-bar{gap:8px}
+ .ll-action-bar>button{padding-inline:4px}
 }
 
 /* Invoice detail: status occurs once, above the invoice sections. */
@@ -43,7 +43,6 @@
 .ll-app .e4-detail .e4-inline-warning p:last-child{margin-bottom:0}
 .ll-app .e4-detail .e4-inline-warning button{margin-top:8px;min-height:42px;padding:8px 12px;border:1px solid currentColor;border-radius:8px;background:#fff;color:#242424}
 
-/* A shared action bar can host the shared FAB as a second, inline action. */
-.ll-app .ll-action-bar:has(>button.ll-fab){grid-template-columns:minmax(0,1fr) 56px;align-items:center;gap:12px}
-.ll-app .ll-action-bar:has(>button.ll-fab)>button:not(.ll-fab){background:#242424;color:#fff;min-height:56px}
-.ll-app .ll-action-bar>button.ll-fab,.ll-app:has(.ll-tabs.ll-hidden) .ll-action-bar>button.ll-fab{position:static;inset:auto;display:grid;place-items:center;width:56px;height:56px;min-width:56px;min-height:56px;padding:0;border:0;border-radius:50%;background:#242424;color:#fff;box-shadow:0 4px 14px #0004}
+
+/* Navigation is white; primary action is black. Single navigation fills the row. */
+.ll-action-bar--2{align-items:stretch}
