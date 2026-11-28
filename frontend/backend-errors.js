@@ -1,5 +1,6 @@
 // German UI boundary for Supabase/PostgREST errors. Do not display raw backend text.
 const rules = [
+  [/monthly flat has no per-lesson charge/i,'Bei einer aktiven Monatspauschale muss der Stundenpreis 0,00 € betragen. Die Unterrichtsstunde ist bereits durch die Monatspauschale abgedeckt.'],
   [/monthly billing changes must start on the first day of a month/i,'Änderungen der Monatspauschale sind nur zum Monatsersten möglich. Bitte ein passendes Gültigkeitsdatum wählen.'],
   [/effective date required/i,'Bitte ein Gültigkeitsdatum angeben.'],
   [/invalid payer email/i,'Bitte eine gültige E-Mail-Adresse für die zahlungspflichtige Person eingeben.'],
