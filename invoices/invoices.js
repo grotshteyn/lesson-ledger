@@ -1,5 +1,6 @@
+import {confirmAction} from '../frontend/confirmation.js?v=162-dialog';
 import {floatingAction} from '../frontend/floating-action.js?v=162';
-import {openSectionSheet,parseSection} from '../frontend/settings-sections.js?v=4';
+import {openSectionSheet,parseSection} from '../frontend/settings-sections.js?v=162-dialog';
 import {actionBar} from '../frontend/action-bar.js';
 // E4 invoice UI. All fixture amounts are display-only backend-shaped values.
 // Never call provisional invoice RPCs until issue #55 defines their contracts.
@@ -149,8 +150,8 @@ export function mountInvoices({root,onSubpageChange=()=>{},adapter=fixtureInvoic
   return response;
  };
  const issueLive=async(items)=>{if(busy||!items.length)return;
-  if(items.some(x=>x.billingMonth===berlinMonth())&&!window.confirm(earlyWarning))return;
-  if(!window.confirm(items.length+' Rechnung(en) jetzt verbindlich ausstellen? Die Rechnungen erhalten Nummern und können danach nur storniert werden.'))return;
+  if(items.some(x=>x.billingMonth===berlinMonth())&&!(await confirmAction(earlyWarning,{title:'Laufender Monat',action:'Fortfahren'})))return;
+  if(!(await confirmAction(items.length+' Rechnung(en) jetzt verbindlich ausstellen? Die Rechnungen erhalten Nummern und können danach nur storniert werden.',{title:'Rechnungen ausstellen',action:'Ausstellen'})))return;
   busy=true;try{
    const response=await recoverIssue(items);
    result=await mapResults(response,items);
@@ -167,8 +168,8 @@ export function mountInvoices({root,onSubpageChange=()=>{},adapter=fixtureInvoic
  const demoResults=()=>{view='results';result=[...selected].map((id,i)=>{const r=rows.find(x=>x.id===id);return {...r,resultStatus:i===1?'failed':'issued',resultError:i===1?'Beispiel: Angaben wurden zwischen Vorschau und Ausstellung geändert':null,number:i===1?null:'DEMO-'+String(i+1).padStart(4,'0')};});show('<h2>Ergebnis der Ausstellung (Demo)</h2>'+warning('Nur eine Vorschau des Ablaufs. Es wurden keine Rechnungen ausgestellt oder gespeichert.')+groupInvoices(result).map(g=>'<section class="e4-month"><h3>'+esc(monthLabel(g.month))+'</h3><div class="e4-rows">'+g.items.map(r=>'<div class="e4-result '+(r.resultStatus==='issued'?'e4-result-ok':'e4-result-failed')+'"><strong>'+esc(r.student)+'</strong><span>'+(r.resultStatus==='issued'?'Beispielnummer '+esc(r.number):'Fehlgeschlagen: '+esc(r.resultError))+'</span><b>'+eur(r.totalCents)+'</b></div>').join('')+'</div></section>').join('')+foot(button('Zurück','home')),true);};
  const demoCancelled=()=>{view='cancelled';show('<h2>Rechnung storniert (Demo)</h2>'+warning('Dies ist nur eine Ablaufvorschau. Die echte Rechnung bleibt unverändert.')+'<p>'+esc(current.student)+' · '+esc(monthLabel(current.billingMonth))+'</p><div class="e4-cancellation"><b>Stornorechnung</b><strong>Beispielbetrag −'+eur(current.totalCents)+'</strong><p>Die zugehörigen Stunden werden nach einer echten Stornierung wieder freigegeben. Danach können sie korrigiert und neu abgerechnet werden.</p><p>Stornorechnung und neue Rechnung müssen an den Zahler gesendet werden.</p></div>'+foot(button('Zurück','home')),true);};
  const issueAndDownload=async()=>{if(busy||!current||!['ready','in_progress'].includes(current.status)||adapter.mode!=='live')return;
-  if(current.billingMonth===berlinMonth()&&!window.confirm(earlyWarning))return;
-  if(!window.confirm('Rechnung verbindlich ausstellen und PDF herunterladen? Die Rechnungsnummer wird endgültig vergeben.'))return;
+  if(current.billingMonth===berlinMonth()&&!(await confirmAction(earlyWarning,{title:'Laufender Monat',action:'Fortfahren'})))return;
+  if(!(await confirmAction('Rechnung verbindlich ausstellen und PDF herunterladen? Die Rechnungsnummer wird endgültig vergeben.',{title:'Rechnung ausstellen',action:'Ausstellen'})))return;
   const draft=current;busy=true;notice='';
   const action=root.querySelector('[data-e4="issue-download"]');if(action){action.disabled=true;action.textContent='Wird ausgestellt…';}
   try{
@@ -206,7 +207,7 @@ export function mountInvoices({root,onSubpageChange=()=>{},adapter=fixtureInvoic
  };
  const batch=()=>{view='batch';selected=new Set(readyInvoices(rows).filter(r=>r.billingMonth<berlinMonth()).map(r=>r.id));drawBatch();};
  const drawBatch=()=>{const eligible=readyInvoices(rows);show('<h2>Rechnungen ausstellen</h2>'+groups(eligible,false,true)+'<p class="e4-selection-count">'+selected.size+' von '+eligible.length+' ausgewählt</p>'+(adapter.mode==='live'?'':warning('Nur Demo. Es werden keine Rechnungen erstellt.'))+foot(button('Abbrechen','home')+button((adapter.mode==='live'?'':'Demo: ')+selected.size+' Rechnungen ausstellen',adapter.mode==='live'?'live-issue':'demo-results',selected.size?'':'disabled')),true);};
- const correction=()=>{if(busy)return;const overlay=document.createElement('div');overlay.className='ll-settings-overlay e4-cancel-overlay';overlay.innerHTML='<div class="ll-settings-sheet e4-cancel-sheet" role="dialog" aria-modal="true" aria-label="Wirklich stornieren?"><h2>Wirklich stornieren?</h2><div class="ll-setting-actions"><button type="button" class="ll-setting-save ll-setting-secondary" data-dismiss>Abbrechen</button><button type="button" class="ll-setting-save e4-cancel-confirm" data-confirm>Stornieren</button></div></div>';const close=()=>overlay.remove();overlay.addEventListener('click',e=>{if(e.target===overlay||e.target.closest('[data-dismiss]'))close();else if(e.target.closest('[data-confirm]')){close();if(adapter.mode==='live')void cancelLive();else demoCancelled();}});document.body.append(overlay);overlay.querySelector('[data-dismiss]').focus();};
+ const correction=async()=>{if(busy)return;if(!(await confirmAction('Die Rechnung wird verbindlich storniert.',{title:'Wirklich stornieren?',action:'Stornieren'})))return;if(busy)return;if(adapter.mode==='live')void cancelLive();else demoCancelled();};
 
  const openSettingsSheet=async(section='payment')=>{
   if(adapter.mode!=='live')return;
