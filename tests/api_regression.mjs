@@ -151,6 +151,7 @@ try{
  await gross(batch,past,0);
  console.log('PASS duplicate batch selections issue only one invoice');
 
+ {
  // #163: calendar-day proration, including leap February.
  const day=(m,n)=>m.slice(0,8)+String(n).padStart(2,'0');
  const status=(s,event,date,until=null)=>rpc('set_student_status',{p_student_id:s,p_event:event,p_effective_from:date,p_pause_until:until});
@@ -197,6 +198,7 @@ try{
  await gross(mixed,'2024-01-01',620);
  console.log('PASS #163 model switch, invoice immutability and cancellation recalculation');
 
+ }
  const t=performance.now();
  const overview=await rpc('list_invoice_overview',{p_through_month:month});
  const elapsed=Math.round(performance.now()-t);
