@@ -1,8 +1,9 @@
+import {actionBar} from './frontend/action-bar.js';
 import {sectionSummary,openSectionSheet,saveBillingSection,parseSection} from './frontend/settings-sections.js?v=numbering-payment-89';
 import {shellMarkup,bindShell} from './frontend/shell.js?v=fab-162';
-import {mountStudents} from './students/students.js?v=fab-162-detail';
-import {mountLessons} from './lessons/lessons.js?v=fab-162';
-import {mountInvoices,supabaseInvoiceAdapter} from './invoices/invoices.js?v=fab-162';
+import {mountStudents} from './students/students.js?v=action-rules-162';
+import {mountLessons} from './lessons/lessons.js?v=action-rules-162';
+import {mountInvoices,supabaseInvoiceAdapter} from './invoices/invoices.js?v=action-rules-162';
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.57.0';
 const supabase=createClient('https://zcszskoegwgcjgqsfmfx.supabase.co','sb_publishable_7U5badP6_IAFBOOYKNNF6A_ZW4XqSK0',{auth:{detectSessionInUrl:true,autoRefreshToken:true,persistSession:true}});
 const root=document.querySelector('#app');let user=null,ledger=null,settings=null,step=0,draft={},editing=false;const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
@@ -221,7 +222,7 @@ function numberingValue(el,n){if(el.querySelector('[data-number-mode="yes"]').ge
 async function settingsPage(){
  const previousScreen=root.firstElementChild;let numbering=null;try{numbering=await readNumbering();}catch(e){numbering={editable:false,next_invoice_number:'Nicht verfügbar'};}if(root.firstElementChild!==previousScreen)return;
  const account='<section class="ll-setting-section"><div class="ll-setting-heading"><h2>Konto</h2><button type="button" id="ll-account-edit">Bearbeiten</button></div><div class="ll-setting-summary"><span>Anmelde-E-Mail</span><strong>'+escapeHTML(user.email)+'</strong></div><p id="ll-account-status" role="status"></p><button type="button" class="ll-setting-save ll-setting-secondary" id="ll-logout">Abmelden</button><button type="button" class="ll-setting-save ll-setting-secondary" id="ll-logout-all">Überall abmelden</button></section>';
- frame('<div class="ll-settings-page"><header class="ll-settings-heading"><h1>Einstellungen</h1></header>'+account+sectionSummary('contact',settings)+sectionSummary('payment',{...settings,invoiceNumbering:numbering})+'<footer class="ll-settings-footer"><button type="button" id="ll-settings-close" class="ll-setting-save">Schließen</button></footer></div>','settings-screen');
+ frame('<div class="ll-settings-page"><header class="ll-settings-heading"><h1>Einstellungen</h1></header>'+account+sectionSummary('contact',settings)+sectionSummary('payment',{...settings,invoiceNumbering:numbering})+actionBar('<button type="button" id="ll-settings-close">Zurück</button>',{count:1,context:'settings'})+'</div>','settings-screen');
  $('ll-settings-close').onclick=()=>routeTab(activeTab);
  $('ll-account-edit').onclick=()=>openSectionSheet({section:'account',data:{email:user.email},onSave:async form=>{
   const email=form.elements.email.value.trim(),password=form.elements.password.value,confirmation=form.elements.confirm_password.value;
