@@ -197,7 +197,7 @@ export function mountLessons({root,supabase,onBack=()=>{},onSubpageChange=()=>{}
   }
   function sheet(content,buttons){
     sheetReturn=document.activeElement;
-    const overlay=document.createElement('div');overlay.className='ll-overlay';overlay.innerHTML='<section class="ll-sheet" role="dialog" aria-modal="true" aria-label="Bestätigung">'+content+'<div class="ll-actions">'+buttons+'</div></section>';
+    const overlay=document.createElement('div');overlay.className='ll-overlay';overlay.innerHTML='<section class="ll-sheet" role="dialog" aria-modal="true" aria-label="Bestätigung">'+content+actionBar(buttons,{count:(buttons.match(/<button\b/g)||[]).length===1?1:2,context:'lesson-dialog'})+'</section>';
     root.append(overlay);const close=()=>{overlay.remove();sheetReturn?.focus?.();};
     overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
     const escKey=e=>{if(e.key==='Escape'){close();document.removeEventListener('keydown',escKey);}};
