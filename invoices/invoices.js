@@ -1,3 +1,4 @@
+import {environment} from '../frontend/environment.js?v=8821f04e11b568c33b32055e834ab5be2f8a4e7d';
 export const batchPreselected=(r,asOf=new Date())=>{const month=berlinMonth(asOf);const day=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Berlin',day:'numeric'}).format(asOf));const [y,m]=month.split('-').map(Number);return r.billingMonth<month||(r.billingMonth===month&&day>=new Date(Date.UTC(y,m,0)).getUTCDate()-3);};
 
 async function recognizeHistoricalPdf(file){
@@ -11,10 +12,10 @@ async function recognizeHistoricalPdf(file){
  return {number:get(/Rechnungsnummer\s+(\S*\d{4}-\d{4})/i).slice(-9),recipient:address>=0?lines[address+1]||'':'',student:get(/Schüler\/in\s+([^\n]+)/i),invoice_date:iso(get(/Rechnungsdatum\s+(\d{2}\.\d{2}\.\d{4})/i)),service_period:get(/Leistungszeitraum\s+([^\n]+)/i),amount:get(/Rechnungsbetrag\s+([\d.,]+)\s*€/i).replace(/\./g,'').replace(',','.'),due_date:iso(get(/bis zum\s+(\d{2}\.\d{2}\.\d{4})/i))};
  }finally{await doc.destroy();}
 }
-import {confirmAction} from '../frontend/confirmation.js?v=162-dialog';
-import {floatingAction} from '../frontend/floating-action.js?v=162';
-import {openSectionSheet,parseSection} from '../frontend/settings-sections.js?v=162-dialog';
-import {actionBar} from '../frontend/action-bar.js';
+import {confirmAction} from '../frontend/confirmation.js?v=8821f04e11b568c33b32055e834ab5be2f8a4e7d';
+import {floatingAction} from '../frontend/floating-action.js?v=8821f04e11b568c33b32055e834ab5be2f8a4e7d';
+import {openSectionSheet,parseSection} from '../frontend/settings-sections.js?v=8821f04e11b568c33b32055e834ab5be2f8a4e7d';
+import {actionBar} from '../frontend/action-bar.js?v=8821f04e11b568c33b32055e834ab5be2f8a4e7d';
 // E4 invoice UI. All fixture amounts are display-only backend-shaped values.
 // Never call provisional invoice RPCs until issue #55 defines their contracts.
 export const E4_STORIES = ['IN-1','IN-2','IN-4','IN-5'];
@@ -151,7 +152,7 @@ export function mountInvoices({root,onSubpageChange=()=>{},adapter=fixtureInvoic
  const drawLiveResults=()=>{view='results';show('<h2>Ergebnis der Ausstellung</h2>'+groups(result.map(x=>({...x,id:x.issuedId||x.id,status:x.resultStatus==='issued'&&x.issuedId?'issued':'failed',totalCents:x.resultStatus==='issued'?x.totalCents:0})),true)+foot(button('Zurück','refresh',busy?'disabled':'')+button('Alle herunterladen','result-all',busy||!successfulResults().length?'disabled':'')),true);};
  const saveBlob=(blob,name)=>{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);};
  const downloadResults=async(id)=>{if(busy)return;busy=true;notice='';drawLiveResults();try{const docs=successfulResults().filter(x=>!id||x.issuedId===id),files=[],errors=[];for(const doc of docs){try{const response=await fetch(await adapter.pdf(doc.issuedId));if(!response.ok)throw Error('PDF nicht verfügbar');const blob=await response.blob();files.push({name:filename(doc),blob});}catch(e){errors.push(doc.student||doc.number);}}if(files.length){if(id)saveBlob(files[0].blob,files[0].name);else{const {zipSync}=await import('https://esm.sh/fflate@0.8.2');const entries={};for(const f of files)entries[f.name]=new Uint8Array(await f.blob.arrayBuffer());saveBlob(new Blob([zipSync(entries)],{type:'application/zip'}),'Rechnungen.zip');}}if(errors.length)notice='Download fehlgeschlagen: '+errors.join(', ')+'. Bitte erneut versuchen.';}catch(e){notice='Download fehlgeschlagen: '+e.message;}finally{busy=false;drawLiveResults();}};
- const pendingStorage='lesson-ledger:invoice-pending:v1';
+ const pendingStorage=environment.invoicePendingKey;
  let pendingIssue=null;
  if(adapter.mode==='live'){try{pendingIssue=JSON.parse(sessionStorage.getItem(pendingStorage)||'null');}catch(_){}}
  const persistPending=()=>{if(adapter.mode==='live'){if(pendingIssue)sessionStorage.setItem(pendingStorage,JSON.stringify(pendingIssue));else sessionStorage.removeItem(pendingStorage);}};

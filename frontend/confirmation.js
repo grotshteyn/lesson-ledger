@@ -1,4 +1,4 @@
-import {actionBar} from './action-bar.js';
+import {actionBar} from './action-bar.js?v=8821f04e11b568c33b32055e834ab5be2f8a4e7d';
 export function confirmAction(message,{title='Bestätigung',action='Bestätigen'}={}){
  return new Promise(resolve=>{
   const previous=document.activeElement,overlay=document.createElement('div');
