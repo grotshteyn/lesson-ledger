@@ -1,7 +1,7 @@
-import {confirmAction} from '../frontend/confirmation.js?v=74db4c594399c58e2af2665aef3cd5f002568ffd';
-import {floatingAction} from '../frontend/floating-action.js?v=74db4c594399c58e2af2665aef3cd5f002568ffd';
-import {germanBackendError,isStudentNameDuplicate,studentNameDuplicateMessage} from '../frontend/backend-errors.js?v=74db4c594399c58e2af2665aef3cd5f002568ffd';
-import {actionBar} from '../frontend/action-bar.js?v=74db4c594399c58e2af2665aef3cd5f002568ffd';
+import {confirmAction} from '../frontend/confirmation.js?v=68c87780351946c502c7014ea37b6c8c95195087';
+import {floatingAction} from '../frontend/floating-action.js?v=68c87780351946c502c7014ea37b6c8c95195087';
+import {germanBackendError,isStudentNameDuplicate,studentNameDuplicateMessage} from '../frontend/backend-errors.js?v=68c87780351946c502c7014ea37b6c8c95195087';
+import {actionBar} from '../frontend/action-bar.js?v=68c87780351946c502c7014ea37b6c8c95195087';
 // E2 Students screens. Mount only after the shell has selected the Schüler route.
 // All writes use existing tenant-scoped Supabase RPCs; no direct DB mutations.
 export const STUDENT_STORIES = ['ST-1','ST-3','ST-4','ST-6','ST-6.5'];

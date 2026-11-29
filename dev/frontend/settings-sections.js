@@ -1,4 +1,4 @@
-import {actionBar} from './action-bar.js?v=74db4c594399c58e2af2665aef3cd5f002568ffd';
+import {actionBar} from './action-bar.js?v=68c87780351946c502c7014ea37b6c8c95195087';
 // Shared editable billing sections for Settings and invoice bottom sheets.
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c]));
 export const sectionFields=(section,s={})=>{
@@ -9,7 +9,7 @@ export const sectionFields=(section,s={})=>{
  if(section==='contact')return input('teacher_name','Name auf Rechnungen',s.teacher_name)+input('street','Straße und Hausnummer',a.street)+input('postcode','Postleitzahl',a.postcode)+input('city','Ort',a.city)+input('country','Land',a.country||'Deutschland')+input('teacher_email','Kontakt-E-Mail',s.teacher_email,'email')+input('phone','Telefon (optional)',s.phone,'tel');
  if(section==='payment')return input('iban','IBAN',s.iban)+input('bank_name','Bankname',s.bank_name)+input('tax_number','Steuernummer',s.tax_number)+
  '<label class="ll-setting-field"><span>Umsatzsteuer</span><select name="vat_mode">'+[['small_business','Kleinunternehmer (§ 19 UStG)'],['exempt_teaching','Steuerfreier Unterricht (§ 4 Nr. 21 UStG)'],['regular_19','Regulär 19 %'],['unsure','Noch nicht festgelegt']].map(([v,l])=>'<option value="'+v+'" '+(s.vat_mode===v?'selected':'')+'>'+l+'</option>').join('')+'</select></label>'+
- input('payment_days','Zahlungsfrist (Tage)',s.payment_days??14,'number')+'<p class="ll-settings-hint">Stornoregel: Bis 24 Stunden vorher kostenlos, danach kostenpflichtig.</p>'+(s.invoiceNumbering?.editable&&!s.invoiceNumbering.exhausted?input('invoice_start','Nächste Rechnungsnummer',s.invoiceNumbering.next_invoice_number):'');
+ input('payment_days','Zahlungsfrist (Tage)',s.payment_days??14,'number')+'<p class="ll-settings-hint">Stornoregel: Bis 24 Stunden vorher kostenlos, danach kostenpflichtig.</p>'+(s.invoiceNumbering?.editable&&!s.invoiceNumbering.exhausted?numberingFields(s.invoiceNumbering):'');
  return '';
 };
 export const sectionTitle=section=>section==='account'?'Konto':section==='payer'?'Zahlungspflichtige Person':section==='contact'?'Kontaktinformationen':'Zahlungsinformationen';
@@ -55,6 +55,12 @@ export function openSectionSheet({section,data,onSave,onSaved=()=>{}}){
  document.body.append(overlay);document.body.style.overflow='hidden';
  const close=()=>{overlay.remove();document.body.style.overflow=overflow;prior?.focus();};
  const form=overlay.querySelector('form'),cancel=form.querySelector('[data-sheet-cancel]'),submit=form.querySelector('[type=submit]'),error=form.querySelector('.ll-setting-error');
+ if(section==='payment'&&data.invoiceNumbering)bindNumbering(form,data.invoiceNumbering);
  cancel.onclick=close;
  form.onsubmit=async e=>{e.preventDefault();error.textContent='';submit.disabled=cancel.disabled=true;try{const result=await onSave(form);close();await onSaved(result);}catch(ex){error.textContent=ex.message||'Speichern fehlgeschlagen.';submit.disabled=cancel.disabled=false;}};
 }
+
+export function formatNumbering(n,value){return String(n.next_invoice_number||'').slice(0,-4)+String(value).padStart(4,'0');}
+export function numberingFields(n,value=n.next_number){if(!n.editable||n.exhausted)return '<p>'+esc(n.exhausted?'Nummernkreis ausgeschöpft':n.next_invoice_number)+'</p>';const custom=Number(value)>1;return '<div data-numbering><p>Hast du dieses Jahr bereits Rechnungen geschrieben?</p><div class="ll-status-segment ll-segment ll-number-segment" role="group" aria-label="Bereits Rechnungen geschrieben"><button type="button" data-number-mode="no" aria-pressed="'+(!custom)+'">Nein</button><button type="button" data-number-mode="yes" aria-pressed="'+custom+'">Ja</button></div><div data-number-field '+(custom?'':'hidden')+'><label class="ll-setting-field"><span>Letzte verwendete Rechnungsnummer</span><span>'+esc(String(n.next_invoice_number).slice(0,-4))+'</span><input name="invoice_start" inputmode="numeric" maxlength="4" value="'+(custom?String(Number(value)-1).padStart(4,'0'):'')+'"></label></div><p>Nächste Rechnungsnummer: <strong data-number-preview>'+esc(formatNumbering(n,value))+'</strong></p></div>';}
+export function numberingValue(el,n){if(el.querySelector('[data-number-mode="no"]').getAttribute('aria-pressed')==='true')return 1;const value=el.querySelector('[name="invoice_start"]').value.trim();if(!/^\d{1,4}$/.test(value)||Number(value)<1||Number(value)>9998)throw Error('invalid_next_number');return Number(value)+1;}
+export function bindNumbering(el,n){const buttons=el.querySelectorAll('[data-number-mode]');if(!buttons.length)return;const field=el.querySelector('[name="invoice_start"]');const refresh=()=>{try{el.querySelector('[data-number-preview]').textContent=formatNumbering(n,numberingValue(el,n));}catch{el.querySelector('[data-number-preview]').textContent='–';}};buttons.forEach(b=>b.onclick=()=>{buttons.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));el.querySelector('[data-number-field]').hidden=b.dataset.numberMode==='no';refresh();});field.addEventListener('input',refresh);refresh();}
