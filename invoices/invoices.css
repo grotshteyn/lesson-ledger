@@ -296,3 +296,5 @@
 .e5-open-invoices summary:after{content:'⌄'}
 .e5-open-invoices[open] summary:after{content:'⌃'}
 .e5-open-invoices .e4-rows{margin-top:10px}
+
+.e5-search-row{display:flex;gap:8px;align-items:center;margin-bottom:12px}.e5-search-row .e4-search{flex:1;min-width:0;margin:0}.e5-search-row input{width:100%;min-width:0;height:44px}.e5-search-row .e4-status-filter{width:40%;max-width:160px;height:44px;margin:0;min-width:0}.e5-status-card{margin-bottom:12px}.e5-status-card>button{width:100%;text-align:left;opacity:1}.e5-status-card .e4-line-bottom strong{color:#3d6943}.e5-status-card.ready .e4-line-bottom strong{color:#315170}.e5-status-card.paid .e4-line-bottom strong{color:#52715a}.e5-status-card.cancelled .e4-line-bottom strong{color:#985454}.e5-status-card.missing_details .e4-line-bottom strong{color:#98540b}.e5-menu-item{display:flex;align-items:center;justify-content:space-between;width:100%;padding:16px 0;background:transparent;border:0;border-bottom:1px solid #ddd;text-align:left;font:inherit;color:#222}.e5-menu-item.danger{color:#985454}
