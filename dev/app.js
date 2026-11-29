@@ -1,10 +1,10 @@
-import {environment} from './frontend/environment.js?v=2414b7dbff9e76fead6c07db31a454c1111e03a2';
-import {actionBar} from './frontend/action-bar.js?v=2414b7dbff9e76fead6c07db31a454c1111e03a2';
-import {sectionSummary,openSectionSheet,saveBillingSection,parseSection} from './frontend/settings-sections.js?v=2414b7dbff9e76fead6c07db31a454c1111e03a2';
-import {shellMarkup,bindShell} from './frontend/shell.js?v=2414b7dbff9e76fead6c07db31a454c1111e03a2';
-import {mountStudents} from './students/students.js?v=2414b7dbff9e76fead6c07db31a454c1111e03a2';
-import {mountLessons} from './lessons/lessons.js?v=2414b7dbff9e76fead6c07db31a454c1111e03a2';
-import {mountInvoices,supabaseInvoiceAdapter} from './invoices/invoices.js?v=2414b7dbff9e76fead6c07db31a454c1111e03a2';
+import {environment} from './frontend/environment.js?v=74db4c594399c58e2af2665aef3cd5f002568ffd';
+import {actionBar} from './frontend/action-bar.js?v=74db4c594399c58e2af2665aef3cd5f002568ffd';
+import {sectionSummary,openSectionSheet,saveBillingSection,parseSection} from './frontend/settings-sections.js?v=74db4c594399c58e2af2665aef3cd5f002568ffd';
+import {shellMarkup,bindShell} from './frontend/shell.js?v=74db4c594399c58e2af2665aef3cd5f002568ffd';
+import {mountStudents} from './students/students.js?v=74db4c594399c58e2af2665aef3cd5f002568ffd';
+import {mountLessons} from './lessons/lessons.js?v=74db4c594399c58e2af2665aef3cd5f002568ffd';
+import {mountInvoices,supabaseInvoiceAdapter} from './invoices/invoices.js?v=74db4c594399c58e2af2665aef3cd5f002568ffd';
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.57.0';
 if(location.hostname==='grotshteyn.github.io'){
  const expectedDev=location.pathname.startsWith('/lesson-ledger/dev/');
