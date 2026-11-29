@@ -45,7 +45,7 @@ const emailValid=v=>!v||/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 const todayLocal=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
 const monthStart=date=>date.slice(0,7)+'-01';
 const nextMonthStart=date=>{const d=new Date(date+'T12:00:00');d.setMonth(d.getMonth()+1,1);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),'01'].join('-')};
-export function mountStudents({root,supabase,onBack=()=>{},onLessonCreate=()=>{},onLessonOpen=()=>{},onSubpageChange=()=>{},today=todayLocal}){
+export function mountStudents({root,supabase,onBack=()=>{},onLessonCreate=()=>{},onLessonOpen=()=>{},onInvoiceOpen=()=>{},onSubpageChange=()=>{},today=todayLocal}){
  if(!root||!supabase)throw new Error('Schüleransicht benötigt ein Element und Supabase');
  let alive=true,sequence=0,search='',selected=null,view='lessons';
  let sheet=null;
@@ -139,22 +139,27 @@ export function mountStudents({root,supabase,onBack=()=>{},onLessonCreate=()=>{}
    }catch(error){if(form.elements.student_name&&isStudentNameDuplicate(error))nameError(form);else showError(error)}finally{if(submit.isConnected)submit.disabled=false}
   });
  }
+ let openCardStudent=null,openCardExpanded=null;
  async function detailPage(id,tab='lessons'){
+ if(openCardStudent!==id){openCardStudent=id;openCardExpanded=null;}
    onSubpageChange(true);
   selected=id;view=tab;const token=++sequence;loading();
   try{
-   const [current,status,versions,events]=await Promise.all([
+   const [current,status,versions,events,openInvoices]=await Promise.all([
     rpc('student_details_at',{p_student_id:id,p_at:today()}),
     rpc('student_status_at',{p_student_id:id,p_at:today()}),
     supabase.from('student_versions').select('*').eq('student_id',id).order('effective_from',{ascending:false}).order('created_at',{ascending:false}),
-    supabase.from('student_status_events').select('*').eq('student_id',id).order('effective_from',{ascending:false})
+    supabase.from('student_status_events').select('*').eq('student_id',id).order('effective_from',{ascending:false}),
+    rpc('list_student_open_invoices',{p_student_id:id}).catch(error=>({error}))
    ]);
    if(versions.error||events.error)throw versions.error||events.error;
    if(!alive||token!==sequence)return;
    const v=(Array.isArray(current)?current[0]:current)||versions.data?.[0];if(!v)throw new Error('Schüler nicht gefunden.');
    const isDetails=tab==='details',payer=v.payer_address||{};
+   if(openCardExpanded===null)openCardExpanded=Number(openInvoices?.count)<=2;
+   const openCard=openInvoices?.error?'<p role="alert">Offene Rechnungen konnten nicht geladen werden.</p>':openInvoices?.count?`<details class="e5-open-invoices" ${openCardExpanded?'open':''}><summary><span>Offene Rechnungen (${escape(openInvoices.count)})</span><strong>${escape(money(openInvoices.total_amount))}</strong></summary><div class="e4-rows">${openInvoices.invoices.map(r=>`<div class="e4-line issued"><button type="button" data-open-invoice="${escape(r.invoice_id)}"><span class="e4-line-top"><span class="e4-student-name">${escape(r.invoice_number)}</span><strong>${escape(money(r.gross_amount))}</strong></span><span class="e4-line-bottom"><span class="e4-line-meta">${escape(new Date(r.billing_month+'T12:00:00').toLocaleDateString('de-DE',{month:'long',year:'numeric'}))}</span><small>Ausgestellt</small></span></button></div>`).join('')}</div></details>`:'';
    const editButton=section=>`<button class="e2-edit" data-edit="${section}">Bearbeiten</button>`;
-   render(`<header class="e2-heading"><div><h1>${escape(v.student_name)}</h1><p class="e2-muted">${escape(v.subject)} · ${escape(studentPrice(v))} · ${escape(statusNames[status]||'Noch nicht begonnen')}</p></div></header><div class="e2-tabs e2-single-select" role="group" aria-label="Schüleransicht"><button type="button" data-tab="lessons" aria-pressed="${!isDetails}">Stunden</button><button type="button" data-tab="details" aria-pressed="${isDetails}">Details</button></div>${isDetails?
+   render(`<header class="e2-heading"><div><h1>${escape(v.student_name)}</h1><p class="e2-muted">${escape(v.subject)} · ${escape(studentPrice(v))} · ${escape(statusNames[status]||'Noch nicht begonnen')}</p></div></header>${openCard}<div class="e2-tabs e2-single-select" role="group" aria-label="Schüleransicht"><button type="button" data-tab="lessons" aria-pressed="${!isDetails}">Stunden</button><button type="button" data-tab="details" aria-pressed="${isDetails}">Details</button></div>${isDetails?
     card('Grundlagen',`<dl>${detail('Name',v.student_name)}${detail('Kurzname',v.nickname)}${detail('Fach',v.subject)}${detail('Beginn',dateLabel(v.start_date))}</dl>`,editButton('basics'))+
     card('Stunden und Preis',`<dl>${detail('Dauer',v.minutes+' Minuten')}${detail('Preis',studentPrice(v))}${detail('Unterrichtsort',locationNames[v.location])}</dl>`,editButton('pricing'))+
     card('Zahlungspflichtige Person',`<dl>${detail('Name',v.payer_name)}${detail('E-Mail',v.payer_email)}${detail('Straße',payer.street)}${detail('PLZ',payer.postcode)}${detail('Ort',payer.city)}</dl>`,editButton('payer'))+
@@ -162,7 +167,9 @@ export function mountStudents({root,supabase,onBack=()=>{},onLessonCreate=()=>{}
     card('Verlauf',`<ol class="e2-history">${(versions.data||[]).map(x=>`<li>Angaben gültig ab ${escape(dateLabel(x.effective_from))} · ${escape(studentPrice(x))}</li>`).join('')}${(events.data||[]).map(x=>`<li>${escape(x.event_type)} ab ${escape(dateLabel(x.effective_from))}</li>`).join('')}</ol>`):
     `<div id="e2-lessons" aria-live="polite">Stunden werden geladen …</div>`}
     <p role="alert" class="e2-error"></p>${actionBar('<button type="button" class="e2-secondary" data-done>Zurück</button>'+(!isDetails?'<button type="button" class="e2-primary" data-new-lesson>Neue Stunde</button>':''),{count:isDetails?1:2,context:'student-detail'})}`);
-   bind('[data-done]',list);
+   bind('[data-done]',()=>{openCardStudent=null;list();});
+   root.querySelector('.e5-open-invoices')?.addEventListener('toggle',e=>{openCardExpanded=e.currentTarget.open;});
+   root.querySelectorAll('[data-open-invoice]').forEach(b=>b.addEventListener('click',()=>onInvoiceOpen(b.dataset.openInvoice,id,tab)));
    root.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>detailPage(id,b.dataset.tab)));
    root.querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>editSection(id,v,b.dataset.edit)));
    bind('[data-status]',()=>editStatus(id,v,status));
