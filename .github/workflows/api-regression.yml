@@ -22,6 +22,4 @@ jobs:
           DEV_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.DEV_SUPABASE_PUBLISHABLE_KEY }}
           DEV_TEST_USER_EMAIL: ${{ secrets.DEV_TEST_USER_EMAIL }}
           DEV_TEST_USER_PASSWORD: ${{ secrets.DEV_TEST_USER_PASSWORD }}
-          DEV_TEST_OWNER_ID: ${{ vars.DEV_TEST_OWNER_ID }}
-          DEV_TEST_LEDGER_ID: ${{ vars.DEV_TEST_LEDGER_ID }}
         run: node tests/api_regression.mjs
