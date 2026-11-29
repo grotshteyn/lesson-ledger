@@ -258,3 +258,8 @@ body.settings-screen .shell{max-width:680px;padding:0}
 .ll-app button.ll-fab:disabled{background:#999;color:#fff;box-shadow:none;opacity:.6}
 .ll-app button.ll-fab:focus-visible{outline:3px solid #707070;outline-offset:3px}
 .ll-app:has(.ll-fab) .ll-content{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+
+/* Shared bottom-sheet entrance, including confirmation and historical PDF sheets. */
+@keyframes ll-sheet-slide-up{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.ll-settings-sheet,.ll-sheet,.sheet-overlay>.sheet,.e4-cancel-sheet,dialog.e4-historical-sheet[open]{animation:ll-sheet-slide-up .18s ease-out}
+@media(prefers-reduced-motion:reduce){.ll-settings-sheet,.ll-sheet,.sheet-overlay>.sheet,.e4-cancel-sheet,dialog.e4-historical-sheet[open]{animation:none!important}}
