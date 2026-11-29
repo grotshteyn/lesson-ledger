@@ -1,11 +1,15 @@
-import {environment} from './frontend/environment.js?v=0cf5d2a34c13d3247dc7928a2e4cf7d29e4509a8';
-import {actionBar} from './frontend/action-bar.js?v=0cf5d2a34c13d3247dc7928a2e4cf7d29e4509a8';
-import {sectionSummary,openSectionSheet,saveBillingSection,parseSection} from './frontend/settings-sections.js?v=0cf5d2a34c13d3247dc7928a2e4cf7d29e4509a8';
-import {shellMarkup,bindShell} from './frontend/shell.js?v=0cf5d2a34c13d3247dc7928a2e4cf7d29e4509a8';
-import {mountStudents} from './students/students.js?v=0cf5d2a34c13d3247dc7928a2e4cf7d29e4509a8';
-import {mountLessons} from './lessons/lessons.js?v=0cf5d2a34c13d3247dc7928a2e4cf7d29e4509a8';
-import {mountInvoices,supabaseInvoiceAdapter} from './invoices/invoices.js?v=0cf5d2a34c13d3247dc7928a2e4cf7d29e4509a8';
+import {environment} from './frontend/environment.js?v=139cf9ceb442e0c1d04147516ea53f5e3d8667b2';
+import {actionBar} from './frontend/action-bar.js?v=139cf9ceb442e0c1d04147516ea53f5e3d8667b2';
+import {sectionSummary,openSectionSheet,saveBillingSection,parseSection} from './frontend/settings-sections.js?v=139cf9ceb442e0c1d04147516ea53f5e3d8667b2';
+import {shellMarkup,bindShell} from './frontend/shell.js?v=139cf9ceb442e0c1d04147516ea53f5e3d8667b2';
+import {mountStudents} from './students/students.js?v=139cf9ceb442e0c1d04147516ea53f5e3d8667b2';
+import {mountLessons} from './lessons/lessons.js?v=139cf9ceb442e0c1d04147516ea53f5e3d8667b2';
+import {mountInvoices,supabaseInvoiceAdapter} from './invoices/invoices.js?v=139cf9ceb442e0c1d04147516ea53f5e3d8667b2';
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.57.0';
+if(location.hostname==='grotshteyn.github.io'){
+ const expectedDev=location.pathname.startsWith('/lesson-ledger/dev/');
+ if(environment.dev!==expectedDev)throw Error('Deployment environment mismatch');
+}
 const supabase=createClient(environment.url,environment.key,{auth:{detectSessionInUrl:true,autoRefreshToken:true,persistSession:true,...(environment.dev?{storageKey:'lesson-ledger-dev-auth'}:{})}});
 const root=document.querySelector('#app');let user=null,ledger=null,settings=null,step=0,draft={},editing=false;const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const nextMonthFirst=()=>{const d=new Date();return `${d.getFullYear()+(d.getMonth()===11?1:0)}-${String((d.getMonth()+1)%12+1).padStart(2,'0')}-01`};
