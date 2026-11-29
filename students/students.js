@@ -12,7 +12,8 @@ export const studentOverviewPrice = s => s.billing_mode === 'monthly_flat' ? 'mo
 export const studentPrice = s => s.billing_mode === 'monthly_flat' ? money(s.monthly_fee ?? s.price) + ' / Monat' : money(s.rate ?? s.price) + ' / Stunde';
 export const matchingStudents = (students,query) => students.filter(s=>!normalize(query)||normalize(s.student_name).includes(normalize(query))||normalize(s.nickname).includes(normalize(query)));
 export const basicsChanges = values => ({nickname:String(values.nickname??'').trim(),subject:String(values.subject??'').trim()});
-export const duplicateNames = (students,name) => students.some(s=>normalize(s.student_name)===normalize(name));
+const nameKey = value => String(value ?? '').normalize('NFC').trim().replace(/\s+/g,' ').toLocaleLowerCase('de');
+export const duplicateNames = (students,name,excludeId) => students.some(s=>(excludeId==null||s.student_id!==excludeId)&&nameKey(s.student_name)===nameKey(name));
 export const groupStudents = students => ['active','paused','ended'].map(status => ({status,items:students.filter(s=>s.status===status).sort((a,b)=>String(a.student_name).localeCompare(String(b.student_name),'de'))}));
 export const groupLessons = lessons => Object.entries(lessons.reduce((groups,lesson)=>{const key=String(lesson.lesson_date).slice(0,7);(groups[key] ||= []).push(lesson);return groups;},{})).sort(([a],[b])=>b.localeCompare(a)).map(([month,items])=>({month,items:items.sort((a,b)=>String(b.lesson_date).localeCompare(String(a.lesson_date)))}));
 const statusNames={active:'Aktiv',paused:'Pausiert',ended:'Beendet'};
@@ -89,6 +90,11 @@ export function mountStudents({root,supabase,onBack=()=>{},onLessonCreate=()=>{}
  const bind=(selector,callback)=>root.querySelector(selector)?.addEventListener('click',callback);
  const showError=error=>{const el=(sheet?.overlay||root).querySelector('[role="alert"]');if(el)el.textContent=germanBackendError(error)};
  const rpc=async(name,args)=>{const {data,error}=await supabase.rpc(name,args);if(error)throw error;return data};
+ const nameTaken=async(name,excludeId,at=today())=>{
+  const rows=(await Promise.all(['active','paused','ended'].map(p_status=>rpc('find_students',{p_query:'',p_status,p_at:at})))).flat();
+  return duplicateNames(rows,name,excludeId);
+ };
+ const nameError=form=>{const field=form.elements.student_name;field.setCustomValidity('Dieser Schülername ist bereits vergeben. Bitte wähle einen eindeutigen Namen.');field.addEventListener('input',()=>field.setCustomValidity(''),{once:true});field.reportValidity();};
  const backButton='<button type="button" class="e2-back" data-back aria-label="Zurück">‹</button>';
  const footer=(save='Speichern')=>actionBar(`<button type="button" class="e2-secondary" data-cancel>Abbrechen</button><button class="e2-primary" type="submit">${save}</button>`,{context:'student-edit'});
  const loading=()=>render('<p role="status">Wird geladen …</p>');
@@ -128,8 +134,7 @@ export function mountStudents({root,supabase,onBack=()=>{},onLessonCreate=()=>{}
    const payload={student_name:name,nickname:fieldValue(form,'nickname'),subject:fieldValue(form,'subject'),start_date:fieldValue(form,'start_date'),minutes,billing_mode:fieldValue(form,'billing_mode'),price:String(price),location:fieldValue(form,'location'),payer_name:form.elements.student_pays.checked?name:fieldValue(form,'payer_name'),payer_email:fieldValue(form,'payer_email'),payer_address:{street:fieldValue(form,'payer_street'),postcode:fieldValue(form,'payer_postcode'),city:fieldValue(form,'payer_city'),country:'Deutschland'}};
    const submit=form.querySelector('[type="submit"]');submit.disabled=true;
    try{
-    const existing=(await Promise.all(['active','paused','ended'].map(p_status=>rpc('find_students',{p_query:name,p_status,p_at:today()})))).flat();
-    if(duplicateNames(existing,name)&&!(await confirmAction('Ein Schüler mit diesem Namen existiert bereits. Trotzdem hinzufügen?',{title:'Schüler bereits vorhanden',action:'Hinzufügen'})))return;
+    if(await nameTaken(name))return nameError(form);
     await rpc('create_student',{p_details:payload});await list();
    }catch(error){showError(error)}finally{if(submit.isConnected)submit.disabled=false}
   });
@@ -196,6 +201,7 @@ export function mountStudents({root,supabase,onBack=()=>{},onLessonCreate=()=>{}
    }
    const submit=form.querySelector('[type="submit"]');submit.disabled=true;
    try{
+    if(section==='basics'&&nameKey(changes.student_name)!==nameKey(v.student_name)&&(await nameTaken(changes.student_name,id,at)||await nameTaken(changes.student_name,id)))return nameError(form);
     if(section==='pricing'){
      // The existing RPC handles price and billing-mode changes atomically.
      const {price,billing_mode,...other}=changes;
