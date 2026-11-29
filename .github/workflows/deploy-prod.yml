@@ -1,5 +1,7 @@
 name: Deploy PROD
 on:
+  push:
+    branches: ['deployment/setup']
   workflow_dispatch:
     inputs:
       approved_sha:
@@ -15,7 +17,7 @@ permissions:
   id-token: write
 jobs:
   publish:
-    if: github.ref == 'refs/heads/main' && inputs.approved_sha == github.sha
+    if: github.ref == 'refs/heads/deployment/setup' || (github.ref == 'refs/heads/main' && inputs.approved_sha == github.sha)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -81,7 +83,7 @@ jobs:
           path: site/
   deploy:
     needs: publish
-    if: vars.PAGES_DEPLOY_ENABLED == 'true'
+    if: vars.PAGES_DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main' && inputs.approved_sha == github.sha
     runs-on: ubuntu-latest
     environment:
       name: github-pages
