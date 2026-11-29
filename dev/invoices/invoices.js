@@ -1,4 +1,4 @@
-import {environment} from '../frontend/environment.js?v=0e22362f55fc4ac870550102d61e8e0a7774fb45';
+import {environment} from '../frontend/environment.js?v=b5f508396ef60c1275c1389ca0edd5477fdc96ed';
 export const batchPreselected=(r,asOf=new Date())=>{const month=berlinMonth(asOf);const day=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Berlin',day:'numeric'}).format(asOf));const [y,m]=month.split('-').map(Number);return r.billingMonth<month||(r.billingMonth===month&&day>=new Date(Date.UTC(y,m,0)).getUTCDate()-3);};
 
 async function recognizeHistoricalPdf(file){
@@ -12,10 +12,10 @@ async function recognizeHistoricalPdf(file){
  return {number:get(/Rechnungsnummer\s+(\S*\d{4}-\d{4})/i).slice(-9),recipient:address>=0?lines[address+1]||'':'',student:get(/Schüler\/in\s+([^\n]+)/i),invoice_date:iso(get(/Rechnungsdatum\s+(\d{2}\.\d{2}\.\d{4})/i)),service_period:get(/Leistungszeitraum\s+([^\n]+)/i),amount:get(/Rechnungsbetrag\s+([\d.,]+)\s*€/i).replace(/\./g,'').replace(',','.'),due_date:iso(get(/bis zum\s+(\d{2}\.\d{2}\.\d{4})/i))};
  }finally{await doc.destroy();}
 }
-import {confirmAction} from '../frontend/confirmation.js?v=0e22362f55fc4ac870550102d61e8e0a7774fb45';
-import {floatingAction} from '../frontend/floating-action.js?v=0e22362f55fc4ac870550102d61e8e0a7774fb45';
-import {openSectionSheet,parseSection} from '../frontend/settings-sections.js?v=0e22362f55fc4ac870550102d61e8e0a7774fb45';
-import {actionBar} from '../frontend/action-bar.js?v=0e22362f55fc4ac870550102d61e8e0a7774fb45';
+import {confirmAction} from '../frontend/confirmation.js?v=b5f508396ef60c1275c1389ca0edd5477fdc96ed';
+import {floatingAction} from '../frontend/floating-action.js?v=b5f508396ef60c1275c1389ca0edd5477fdc96ed';
+import {openSectionSheet,parseSection} from '../frontend/settings-sections.js?v=b5f508396ef60c1275c1389ca0edd5477fdc96ed';
+import {actionBar} from '../frontend/action-bar.js?v=b5f508396ef60c1275c1389ca0edd5477fdc96ed';
 // E4 invoice UI. All fixture amounts are display-only backend-shaped values.
 // Never call provisional invoice RPCs until issue #55 defines their contracts.
 export const E4_STORIES = ['IN-1','IN-2','IN-4','IN-5'];
