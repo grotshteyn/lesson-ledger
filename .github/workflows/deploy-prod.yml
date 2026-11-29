@@ -17,9 +17,6 @@ jobs:
   publish:
     if: github.ref == 'refs/heads/main' && inputs.approved_sha == github.sha
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -82,10 +79,30 @@ jobs:
         with:
           name: verified-prod-site
           path: site/
+  deploy:
+    needs: publish
+    if: vars.PAGES_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-prod-site
+          path: site
+      - uses: actions/checkout@v4
+        with:
+          ref: pages-deploy
+          path: snapshot
       - name: Save approved snapshot
-        if: vars.PAGES_DEPLOY_ENABLED == 'true'
-        working-directory: snapshot
         run: |
+          set -euo pipefail
+          cp site/{index.html,app.js,style.css} snapshot/
+          for dir in frontend students lessons invoices; do rsync -a --delete site/"$dir"/ snapshot/"$dir"/; done
+          cd snapshot
+          git add -A
+          if git diff --cached --name-only | grep -E '^dev/'; then exit 1; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           if ! git diff --cached --quiet; then
@@ -93,9 +110,7 @@ jobs:
             git push origin HEAD:pages-deploy
           fi
       - uses: actions/upload-pages-artifact@v3
-        if: vars.PAGES_DEPLOY_ENABLED == 'true'
         with:
           path: site
       - uses: actions/deploy-pages@v4
-        if: vars.PAGES_DEPLOY_ENABLED == 'true'
         id: deployment
