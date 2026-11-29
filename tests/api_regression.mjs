@@ -12,7 +12,8 @@ assert(email && password,'Missing dedicated DEV test credentials');
 let token;
 async function request(path, body) {
  const response = await fetch(url+path,{method:body===undefined?'GET':'POST',redirect:'error',headers:{apikey:key, 'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(30000)});
- const data=await response.json();
+ const raw=await response.text();
+ const data=raw?JSON.parse(raw):null;
  if(!response.ok) throw new Error(path+' HTTP '+response.status+' '+(data.code??'')+' '+(path.startsWith('/auth/')?'authentication failed':data.message??''));
  return data;
 }
@@ -30,6 +31,16 @@ assert(uuid.test(ledger));
 assert.notEqual(ledger,'93def825-755a-4619-879c-d776e2e8db67');
 assert.deepEqual(ledgers,[{id:ledger,owner_id:owner}],'Unexpected visible ledgers');
 console.log('PASS authenticated dedicated ledger');
+const settings=await request('/rest/v1/billing_settings_versions?select=id&ledger_id=eq.'+ledger);
+if(settings.length===0){
+ await request('/rest/v1/billing_settings_versions',{
+  ledger_id:ledger,teacher_name:'DEV Regression Test',
+  teacher_address:{street:'Testweg 1',postcode:'12345',city:'Teststadt'},
+  teacher_email:'regression@example.invalid',tax_number:'123/456/78901',
+  iban:'DE00000000000000000000',vat_mode:'small_business'
+ });
+ console.log('PASS synthetic initial billing settings');
+}
 const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Berlin',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const month=today.slice(0,7)+'-01';
 const d=new Date(month+'T00:00:00Z');d.setUTCMonth(d.getUTCMonth()-1);
