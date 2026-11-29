@@ -10,6 +10,7 @@ try{
   for(const width of [360,1280]){
     const context=await browser.newContext({viewport:{width,height:800},deviceScaleFactor:1,isMobile:width===360,hasTouch:width===360});
     const page=await context.newPage();
+    await page.route('https://*.supabase.co/**',route=>route.abort());
     const errors=[];
     page.on('pageerror',e=>errors.push(e.message));
     await page.goto(base,{waitUntil:'domcontentloaded'});

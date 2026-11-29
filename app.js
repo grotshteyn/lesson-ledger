@@ -6,6 +6,10 @@ import {mountStudents} from './students/students.js?v=e5-status-menu';
 import {mountLessons} from './lessons/lessons.js?v=162-dialog';
 import {mountInvoices,supabaseInvoiceAdapter} from './invoices/invoices.js?v=e5-detail-actions';
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.57.0';
+if(location.hostname==='grotshteyn.github.io'){
+ const expectedDev=location.pathname.startsWith('/lesson-ledger/dev/');
+ if(environment.dev!==expectedDev)throw Error('Deployment environment mismatch');
+}
 const supabase=createClient(environment.url,environment.key,{auth:{detectSessionInUrl:true,autoRefreshToken:true,persistSession:true,...(environment.dev?{storageKey:'lesson-ledger-dev-auth'}:{})}});
 const root=document.querySelector('#app');let user=null,ledger=null,settings=null,step=0,draft={},editing=false;const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const nextMonthFirst=()=>{const d=new Date();return `${d.getFullYear()+(d.getMonth()===11?1:0)}-${String((d.getMonth()+1)%12+1).padStart(2,'0')}-01`};
