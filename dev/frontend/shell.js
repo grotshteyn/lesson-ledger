@@ -1,4 +1,4 @@
-import {floatingAction} from './floating-action.js?v=2ae47ad7ec3987126b9be90fe4fbb0937eeca68c';
+import {floatingAction} from './floating-action.js?v=6648f17af0310999aa22e2c45bd585463a4c2652';
 /** Shared E1 navigation contract. No Supabase dependencies. */
 export const TAB_LABELS=Object.freeze({lessons:'Stunden',students:'Schüler',invoices:'Rechnungen'});
 export const SHELL_EVENTS=Object.freeze({navigate:'lesson-ledger:navigate',settings:'lesson-ledger:settings',create:'lesson-ledger:create'});
