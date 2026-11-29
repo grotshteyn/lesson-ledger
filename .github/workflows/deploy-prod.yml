@@ -9,7 +9,7 @@ on:
         required: true
         type: string
 concurrency:
-  group: lesson-ledger-pages-publish
+  group: ${{ github.ref == 'refs/heads/main' && 'lesson-ledger-pages-publish' || 'lesson-ledger-prod-rehearsal' }}
   cancel-in-progress: false
 permissions:
   contents: write
