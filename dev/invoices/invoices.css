@@ -1,0 +1,302 @@
+/* E4: measurements and components transcribed from the supplied 10-screen HTML/PDF.
+   Shares the E3 shell, row-card geometry, typography and bottom navigation. */
+.ll-app .ll-content:has(.e4){padding:0 20px 96px}
+.e4{color:#222;font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.45;padding:12px 0 110px;max-width:none;margin:0;background:transparent}
+.e4 *{box-sizing:border-box}
+.e4-demo{font-size:12px;line-height:1.35;padding:8px 10px;background:#fff8e7;border:1px solid #e8d5a6;border-radius:8px;margin:0 0 14px}
+.e4-month{margin:0 0 18px}
+.e4-month>h2,.e4-month>h3{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 10px;font-size:17px;line-height:24px;font-weight:700}
+.e4-month>h2 span{font-size:15px;font-weight:500;white-space:nowrap}
+.e4-rows{background:#fff;border:1px solid #d6d6d2;border-radius:10px;overflow:hidden}
+.e4-line{display:flex;align-items:stretch;min-height:56px;border-bottom:1px solid #e0e0dc}
+.e4-line:last-child{border-bottom:0}
+.e4-choice{background:#e7f2fd}
+.e4-line.ready{background:linear-gradient(90deg,#fff 35%,#e0edfc 100%)}
+.e4-line.missing_details{background:linear-gradient(90deg,#fff 35%,#fbefdc 100%)}
+.e4-line.in_progress{background:linear-gradient(90deg,#fff 35%,#eaf3fc 100%)}
+.e4-line.issued{background:linear-gradient(90deg,#fff 35%,#e6f3e5 100%)}
+.e4-line.cancelled{background:linear-gradient(90deg,#fff 35%,#f1e7e7 100%)}
+.e4-line>button:first-child{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:9px;flex:1;min-width:0;width:100%;border:0;background:transparent;padding:12px 10px;text-align:left;color:#222;font:inherit;cursor:pointer}
+.e4-line>button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:500}
+.e4-line.ready>button span{font-weight:700}
+.e4-line>button small{font-size:12px;font-weight:600;color:#315170;white-space:nowrap}
+.e4-line.missing_details small{color:#98540b}
+.e4-line.issued small{color:#3d6943}
+.e4-line.in_progress small{color:#426b96}
+.e4-line>button strong{font-size:14px;font-weight:500;white-space:nowrap}
+.e4-line>button:last-child:not(:first-child){width:36px;min-width:36px;padding:0 6px;border:0;background:transparent;color:#222;font-size:20px;cursor:pointer}
+.e4-foot{position:fixed;z-index:9;left:50%;transform:translateX(-50%);bottom:calc(91px + env(safe-area-inset-bottom,0px));width:min(calc(100% - 40px),280px);display:flex;flex-direction:column;gap:9px;pointer-events:none}
+.e4-foot button{pointer-events:auto;min-height:56px;border:0;border-radius:28px;background:#222;color:#fff;font:700 17px Inter,system-ui,sans-serif;padding:12px 20px;box-shadow:0 4px 14px #0003}
+.e4-foot button:disabled{background:#999;color:#fff;opacity:.6;box-shadow:none}
+.e4-foot button+button{min-height:44px;border:1px solid #999;background:#fff;color:#222;border-radius:9px;box-shadow:none;font-size:15px}
+.e4-subhead h2,.e4>h2{font-size:21px;line-height:1.25;margin:6px 0 8px;font-weight:700}
+.e4-subhead p,.e4>p{margin:4px 0 16px}
+.e4-warning,.e4-ready,.e4-success{padding:11px 12px;margin:12px 0;border-radius:9px;font-size:14px}
+.e4-warning{background:#fbeed9;color:#80500f}.e4-ready{background:#e7f2fd}.e4-success{background:#e6f3e5}
+.e4-card{padding:0;margin:18px 0 22px;border:0;background:transparent}
+.e4-card h3,.e4-section-title{font-size:17px;font-weight:700;margin:0 0 10px}
+.e4-card p{margin:5px 0}
+.e4-card a,.e4-card button{font-size:14px}
+.e4-lines{border-bottom:1px solid #d6d6d2}
+.e4-lesson{display:grid;grid-template-columns:50px minmax(0,1fr) auto;align-items:start;gap:8px;padding:10px 0;border-bottom:1px solid #e6e6e2}
+.e4-lesson:last-child{border-bottom:0}
+.e4-date{font-size:13px;color:#555;white-space:nowrap}
+.e4-lesson strong{font-size:14px;font-weight:500;white-space:nowrap}
+.e4-total{display:flex;justify-content:space-between;padding:13px 0;font-weight:700}
+.e4-card small{font-size:13px;color:#555}
+.e4-excluded{margin:16px 0;padding:10px 12px;background:#efefec;border-radius:8px;font-size:13px;color:#555}
+.e4-excluded p{margin:6px 0}
+.e4-actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.e4-actions button{flex:1 1 auto;min-height:44px;border:1px solid #aaa;border-radius:9px;background:#fff;font:600 14px Inter,sans-serif}
+.e4-actions button:first-child{flex-basis:100%;background:#222;color:#fff;border-color:#222}
+.e4-choice{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:56px;border:0;border-bottom:1px solid #d6d6d2;padding:12px 14px;text-align:left;font:15px Inter,sans-serif}
+.e4-choice:last-child{border-bottom:0}
+.e4-choice.chosen{background:#222;color:#fff;font-weight:700}
+.e4-choice strong{font-size:15px;white-space:nowrap}
+.e4-selection-count{margin:12px 0;text-align:center;font-size:14px;color:#555}
+.e4-result{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:12px 14px;min-height:56px}
+.e4-result>span{font-size:12px;grid-column:1;color:#555}
+.e4-result>b{grid-column:2;grid-row:1/3;text-align:right}
+.e4-result-ok{background:#e6f3e5}.e4-result-failed{background:#fbeed9}
+.e4-cancellation{background:#fff;border:1px solid #d6d6d2;border-radius:10px;padding:16px}
+.e4-cancellation strong{display:block;font-size:22px;margin:10px 0}
+.e4 label{display:block;font-size:13px;font-weight:600;color:#555;margin:14px 0}
+.e4 input:not([type=radio]),.e4 select{display:block;width:100%;height:44px;margin-top:6px;padding:10px 12px;border:1.5px solid #9a9a96;border-radius:8px;background:#fff;font:16px Inter,sans-serif}
+.e4 input.e4-required{border-color:#c77700;background:#fff9ed}
+.e4-vat{margin:16px 0;border:1px solid #d6d6d2;border-radius:9px;padding:0;overflow:hidden}
+.e4-vat legend{font-size:13px;font-weight:700}
+.e4-vat label{display:flex;gap:10px;align-items:center;min-height:54px;margin:0;padding:10px 12px;border-bottom:1px solid #e6e6e2;font-size:14px;color:#222}
+.e4-vat label:last-child{border:0}
+.e4-vat input{width:20px;height:20px;margin:0;flex:none}
+.e4 button{cursor:pointer}
+.e4 button:focus-visible,.e4 input:focus-visible{outline:3px solid #555;outline-offset:2px}
+@media(max-width:360px){.e4-line>button:first-child{gap:5px;padding:10px 8px}.e4-line>button span{font-size:13px}.e4-line>button small{font-size:11px}.e4-line>button strong{font-size:13px}}
+
+/* E4 subpages use the same full-width, two-button modal action bar as
+   Students' .e2-actions. Only the overview retains a floating CTA. */
+.ll-app:has(.ll-tabs.ll-hidden) .ll-content:has(.e4){padding-bottom:0}
+.ll-app:has(.ll-tabs.ll-hidden) .e4{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+.ll-app:has(.ll-tabs.ll-hidden) .e4-foot{
+  position:fixed;left:50%;bottom:0;transform:translateX(-50%);
+  width:min(100%,680px);max-width:680px;
+  display:flex;flex-direction:row;gap:10px;
+  padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));
+  background:#f4f4f3;border-top:1px solid #e6e6e2;
+  z-index:11;pointer-events:auto
+}
+.ll-app:has(.ll-tabs.ll-hidden) .e4-foot button{
+  flex:1 1 0;min-width:0;min-height:48px;height:auto;
+  padding:10px 8px;border:2px solid #242424;border-radius:12px;
+  background:#fff;color:#242424;box-shadow:none;
+  font:700 15px/1.25 Inter,system-ui,sans-serif;
+  overflow-wrap:anywhere
+}
+.ll-app:has(.ll-tabs.ll-hidden) .e4-foot button:last-child{
+  background:#242424;color:#fff
+}
+.ll-app:has(.ll-tabs.ll-hidden) .e4-foot button:disabled{
+  background:#999;color:#fff;border-color:#999;opacity:.65
+}
+@media(max-width:360px){
+ .ll-app:has(.ll-tabs.ll-hidden) .e4-foot{padding-left:14px;padding-right:14px;gap:8px}
+ .ll-app:has(.ll-tabs.ll-hidden) .e4-foot button{font-size:13px}
+}
+
+/* Invoice draft/issued detail: restore the source HTML's white section cards,
+   full-width status band and anchored two-button footer. */
+.ll-app .ll-content:has(.e4-detail){padding:0 0 0}
+.e4:has(.e4-detail){padding:0 0 calc(115px + env(safe-area-inset-bottom,0px))}
+.e4:has(.e4-detail)>.e4-demo{margin:12px 20px}
+.e4-detail{background:#f4f4f2;min-height:100dvh;padding:0 20px 20px}
+.e4-detail .e4-subhead{background:#fff;margin:0 -20px;padding:20px 20px 16px;border-bottom:1px solid #d6d6d2}
+.e4-detail .e4-subhead h2{font-size:23px;line-height:1.25;margin:0 0 5px}
+.e4-detail .e4-subhead p{color:#555;font-size:16px;margin:0}
+.e4-detail>.e4-warning,.e4-detail>.e4-ready,.e4-detail>.e4-success{margin:0 -20px 16px;padding:12px 20px;border-radius:0;font-size:14px;font-weight:700}
+.e4-detail .e4-card{background:#fff;border:1px solid #d6d6d2;border-radius:10px;padding:16px;margin:14px 0}
+.e4-detail .e4-card-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 10px}
+.e4-detail .e4-card h3{font-size:18px;line-height:24px;margin:0}
+.e4-detail .e4-card p{font-size:15px;line-height:1.45;margin:6px 0}
+.e4-detail .e4-card .e4-muted{color:#666}
+.e4-detail .e4-card-heading a{font-size:13px;color:#222;text-decoration:underline;font-weight:600;text-align:right}
+.e4-inline-warning{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 0;padding:10px 12px;background:#fbeed9;border-radius:8px;color:#87510c;font-size:14px}
+.e4-inline-warning strong{font-weight:700}
+.e4-inline-warning button{flex:none;min-height:38px;padding:5px 12px;border:1.5px solid #222;border-radius:8px;background:#fff;color:#222;font:700 14px Inter,sans-serif}
+.e4-detail .e4-lesson{grid-template-columns:50px minmax(0,1fr) auto;gap:8px;padding:12px 0;align-items:start}
+.e4-detail .e4-lesson span:nth-child(2){font-size:14px;line-height:1.35}
+.e4-detail .e4-lesson strong{font-size:14px;font-weight:500}
+.e4-detail .e4-total{border-top:1px solid #d6d6d2;font-size:17px;margin-top:2px;padding:12px 0 5px}
+.e4-detail .e4-vat-note{font-size:13px!important;color:#555;margin:0!important}
+.e4-detail .e4-excluded{border-radius:8px}
+.e4-detail .e4-foot{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,680px);max-width:680px;display:flex;flex-direction:row;gap:10px;padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid #d6d6d2;z-index:11;pointer-events:auto}
+.e4-detail .e4-foot button{flex:1 1 0;min-width:0;min-height:48px;height:auto;padding:10px 8px;border:2px solid #242424;border-radius:10px;background:#fff;color:#242424;box-shadow:none;font:700 15px/1.25 Inter,sans-serif}
+.e4-detail .e4-foot button:last-child{background:#242424;color:#fff}
+.e4-detail .e4-foot button:disabled{background:#d6d6d2;color:#555;border-color:#d6d6d2;opacity:1}
+@media(max-width:360px){.e4-detail{padding-left:16px;padding-right:16px}.e4-detail .e4-subhead{margin-inline:-16px;padding-inline:16px}.e4-detail>.e4-warning,.e4-detail>.e4-ready,.e4-detail>.e4-success{margin-inline:-16px;padding-inline:16px}}
+
+/* Win over the generic subpage footer without affecting batch dialogs. */
+.ll-app:has(.ll-tabs.ll-hidden) .e4-detail .e4-foot{background:#fff;border-top:1px solid #d6d6d2}
+.ll-app:has(.ll-tabs.ll-hidden) .e4-detail .e4-foot button:first-child{background:#fff;color:#242424;border-color:#242424}
+.ll-app:has(.ll-tabs.ll-hidden) .e4-detail .e4-foot button:last-child{background:#242424;color:#fff;border-color:#242424}
+.ll-app:has(.ll-tabs.ll-hidden) .e4-detail .e4-foot button:last-child:disabled{background:#d6d6d2;color:#555;border-color:#d6d6d2;opacity:1}
+
+/* Live preview dates are ISO dates from Supabase, rendered DD.MM. */
+.e4-detail .e4-lesson{grid-template-columns:58px minmax(0,1fr) auto;column-gap:10px;align-items:start}
+.e4-detail .e4-date{font-size:13px;white-space:nowrap;letter-spacing:-.2px}
+.e4-detail .e4-lesson span:nth-child(2){min-width:0;overflow-wrap:break-word}
+.e4-detail .e4-lesson strong{text-align:right;white-space:nowrap}
+.e4-form-error{color:#9b2e22;font-size:14px;font-weight:600;margin:12px 0 20px}
+.e4 #e4-data-form{padding-bottom:110px}
+
+/* Invoice overview: give the student's name a dedicated full-width line on phones. */
+.e4-line>button:first-child{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:12px;row-gap:4px}
+.e4-line>button .e4-student-name{grid-column:1/-1;grid-row:1;display:block;white-space:normal;overflow-wrap:anywhere;text-overflow:clip;font-weight:700;font-size:15px;line-height:1.35}
+.e4-line>button small{grid-column:1;grid-row:2;justify-self:start}
+.e4-line>button strong{grid-column:2;grid-row:2;justify-self:end}
+.e4-line{min-height:68px}
+
+/* Keep the issued-invoice PDF action readable and finger-friendly on mobile. */
+.e4-line>button.e4-row-pdf:last-child{width:auto;min-width:76px;padding:0 10px;border-left:1px solid #c8ddc8;font-size:13px;font-weight:700;white-space:nowrap}
+
+/* Shared two-line overview card scale. */
+.e4-rows{background:transparent;border:0;border-radius:0;overflow:visible;display:grid;gap:8px}
+.e4-line{min-height:72px;border:1px solid #d6d6d2!important;border-radius:12px;overflow:hidden}
+.e4-line>button:first-child{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:5px;padding:14px 16px;min-width:0}
+.e4-line-top,.e4-line-bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-width:0}
+.e4-line>button .e4-student-name{font-size:16px;font-weight:600;min-width:0}
+.e4-line>button .e4-line-top strong{font-size:16px;font-weight:600;flex-shrink:0}
+.e4-line>button .e4-line-meta{font-size:14px;font-weight:400;color:#555;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.e4-line>button .e4-line-bottom small{font-size:13px;font-weight:500;flex-shrink:0}
+.e4-line>button.e4-row-pdf:last-child{min-width:76px;width:auto;padding:0 10px;border-left:1px solid #c8ddc8;font-size:13px;font-weight:700;white-space:nowrap}
+@media(max-width:360px){.e4-line>button:first-child{padding:12px 10px}.e4-line>button .e4-student-name,.e4-line>button .e4-line-top strong{font-size:16px}.e4-line>button .e4-line-meta{font-size:13px}}
+
+
+/* Invoice subviews: footer belongs to the content column, never viewport-centered.
+   Fixes horizontally displaced/clipped Abbrechen and Ausstellen on narrow phones. */
+.ll-app:has(.ll-tabs.ll-hidden) .ll-content:has(.e4){
+ min-width:0;width:100%;max-width:100%;overflow-x:clip;
+ padding-left:16px;padding-right:16px;
+}
+.ll-app:has(.ll-tabs.ll-hidden) .e4{
+ min-width:0;width:100%;max-width:100%;
+}
+.ll-app:has(.ll-tabs.ll-hidden) .e4-foot,
+.ll-app:has(.ll-tabs.ll-hidden) .e4-detail .e4-foot,
+.ll-app .e4 .e4-foot:has(>button:nth-child(2)),
+.ll-app .e4 .e4-detail .e4-foot:has(>button:nth-child(2)),
+.ll-app .e4 .e4-detail .e4-foot:has(>button:only-child){
+ position:sticky;inset:auto;left:auto;right:auto;bottom:0;
+ transform:none;width:100%;max-width:100%;min-width:0;
+ box-sizing:border-box;
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
+ margin:20px 0 0;padding:12px 0 calc(16px + env(safe-area-inset-bottom,0px));
+ background:#f4f4f3;z-index:12;pointer-events:auto;
+}
+.ll-app:has(.ll-tabs.ll-hidden) .e4-detail .e4-foot,
+.ll-app .e4 .e4-detail .e4-foot:has(>button:nth-child(2)),
+.ll-app .e4 .e4-detail .e4-foot:has(>button:only-child){
+ background:#fff;
+}
+.ll-app:has(.ll-tabs.ll-hidden) .e4-foot:has(>button:only-child),
+.ll-app .e4 .e4-detail .e4-foot:has(>button:only-child){
+ grid-template-columns:minmax(0,1fr);
+}
+.ll-app:has(.ll-tabs.ll-hidden) .e4-foot>button,
+.ll-app:has(.ll-tabs.ll-hidden) .e4-detail .e4-foot>button{
+ position:static;min-width:0;max-width:100%;width:100%;
+ min-height:48px;padding:10px 6px;margin:0;
+ white-space:normal;overflow-wrap:break-word;
+ font-size:clamp(13px,3.6vw,15px);line-height:1.25;
+ border-radius:10px;box-shadow:none;
+}
+.ll-app:has(.ll-tabs.ll-hidden) .e4-foot>button:first-child:not(:last-child){
+ background:#fff;color:#242424;border:2px solid #242424;
+}
+.ll-app:has(.ll-tabs.ll-hidden) .e4-foot>button:last-child{
+ background:#242424;color:#fff;border:2px solid #242424;
+}
+.ll-app:has(.ll-tabs.ll-hidden) .e4-foot>button:disabled{
+ background:#d6d6d2;color:#555;border-color:#d6d6d2;opacity:1;
+}
+
+/* Invoice detail follows the student detail page: plain heading and wide cards. */
+.ll-app .ll-content:has(.e4-detail){padding-left:0;padding-right:0}
+.ll-app .e4:has(.e4-detail){padding-top:0}
+.ll-app .e4-detail{
+  background:transparent;
+  min-height:0;
+  padding:12px 0 calc(90px + env(safe-area-inset-bottom,0px));
+}
+.ll-app .e4-detail .e4-subhead{
+  background:transparent;
+  border:0;
+  margin:4px 0 24px;
+  padding:0;
+}
+.ll-app .e4-detail .e4-subhead h2{
+  font-size:clamp(25px,6vw,34px);
+  line-height:1.15;
+  letter-spacing:-.025em;
+}
+.ll-app .e4-detail .e4-subhead p{margin-top:7px}
+.ll-app .e4-detail .e4-card{
+  width:100%;
+  border:1px solid #d5d5d3;
+  border-radius:12px;
+  padding:16px;
+  margin:16px 0;
+}
+@media(max-width:380px){
+  .ll-app .e4-detail .e4-card{padding:13px}
+  .ll-app .e4-detail .e4-subhead{margin-inline:0;padding-inline:0}
+}
+
+/* Batch selection preserves invoice status colors and card geometry. */
+
+.e4-line.e4-selected{border-color:#2563b8!important;box-shadow:inset 0 0 0 2px #2563b8}
+.e4-line.e4-selected>button:first-child{background:transparent;color:#222}
+
+.e4-line>button .e4-selection-tick{display:inline;color:#2563b8;font-size:16px;font-weight:700;margin-right:4px}
+
+.e4-search{display:flex;align-items:center;gap:8px;margin:0 0 16px}.e4 .e4-search input{margin:0;min-width:0;flex:1}.e4-search button{height:44px;width:44px;flex:none;border:1px solid #aaa;border-radius:9px;background:#fff;font-size:22px}
+
+.e4-cancel-link{display:block;color:#a12e2e!important;text-decoration:underline;text-align:center;padding:14px 0;font-size:14px}.e4-cancel-sheet{}.e4-cancel-sheet h2{font-size:16px;font-weight:400;margin:0 0 20px;color:inherit}.e4-cancel-confirm{background:#a12e2e!important;color:#fff!important}
+
+.ll-app .e4-detail .e4-card:has(.e4-excluded-list),.e4-detail .e4-card:has(.e4-excluded-list){background:#f2f2f2;border-color:#d6d6d6}
+.e4-excluded-reason{display:block;margin-top:4px;color:#666;font-size:13px}
+
+/* #159: monthly cancelled pairs, collapsed by default. */
+.e4-voided>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:12px 16px;border:1px solid #d6d6d2;border-radius:12px;background:#fff;color:#555;font-size:14px;font-weight:500;cursor:pointer;list-style:none}
+.e4-voided>summary::-webkit-details-marker{display:none}
+.e4-voided>summary::after{content:'';width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:0 4px 4px;flex-shrink:0}
+.e4-voided[open]>summary::after{transform:rotate(225deg);margin-bottom:0}
+.e4-voided>summary:focus-visible{outline:2px solid #555;outline-offset:2px}
+.e4-voided-rows{display:grid;gap:8px;margin-top:8px}
+
+/* #164 historical invoices */
+.e4-line.historical{background:linear-gradient(90deg,#fff 35%,#e4e4e4 100%)}
+.e4-status--historical{color:#666;background:#e4e4e4}
+.e4-historical-links{display:grid;gap:12px;margin-top:16px}.e4-historical-links button{background:none;border:0;text-decoration:underline;text-align:left;color:#242424;font:inherit;padding:6px 0}
+.e4-historical-sheet{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,680px);max-width:100%;max-height:90dvh;box-sizing:border-box;border:0;border-radius:20px 20px 0 0;padding:20px 20px calc(12px + env(safe-area-inset-bottom,0px));background:#fff;color:#242424;;overflow:auto}.e4-historical-sheet::backdrop{background:#0006}.e4-historical-sheet h2{margin:0 0 16px;font-size:22px}.e4-historical-body{display:grid;gap:12px}.e4-historical-body label{display:grid;gap:6px;font-size:14px;font-weight:600}.e4-historical-body input{box-sizing:border-box;width:100%;min-width:0;min-height:44px;border:1px solid #ccc;border-radius:8px;padding:10px;font:400 16px Inter,sans-serif;background:#fff;color:#242424}.e4-historical-sheet .ll-action-bar{background:#fff}.e4-historical-empty{padding:24px;border:1px solid #ddd;border-radius:10px;text-align:center;color:#666}.e4-historical-sheet .e4-form-error:empty{display:none}
+
+.e4-line.historical.historical-missing{background:#fff}
+
+/* E5 payment presentation */
+.e4-line.ready{background:linear-gradient(90deg,#fff 35%,#cfe2fa)}
+.e4-line.missing_details{background:linear-gradient(90deg,#fff 35%,#f9e5c7)}
+.e4-line.issued{background:linear-gradient(90deg,#fff 35%,#c5e5c8)}
+.e4-line.paid{background:linear-gradient(90deg,#fff 35%,#f0f5ef)}
+.e4-line.paid small{color:#52715a}
+.e4-status-filter{font:inherit;border:1px solid #d6d6d2;border-radius:10px;background:white;padding:10px 12px;color:#222}
+.e4-payment-toggle{display:flex;gap:4px;background:#e8e8e7;border-radius:10px;padding:4px;margin:10px 0}
+.e4-payment-toggle button{flex:1;border:0;border-radius:8px;background:transparent;color:#222;padding:10px;font:inherit}
+.e4-payment-toggle button:disabled{background:#171717;color:white;opacity:1}
+.e5-open-invoices{background:#e5e8e3;border-radius:12px;padding:12px;margin-bottom:12px}
+.e5-open-invoices summary{cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:600;list-style:none}
+.e5-open-invoices summary strong{margin-left:auto;white-space:nowrap}
+.e5-open-invoices summary:after{content:'⌄'}
+.e5-open-invoices[open] summary:after{content:'⌃'}
+.e5-open-invoices .e4-rows{margin-top:10px}
+
+.e5-search-row{display:flex;gap:8px;align-items:center;margin-bottom:12px}.e5-search-row .e4-search{flex:1;min-width:0;margin:0}.e5-search-row input{width:100%;min-width:0;height:44px}.e5-search-row .e4-status-filter{width:40%;max-width:160px;height:44px;margin:0;min-width:0}.e5-status-card{margin-bottom:12px}.e5-status-card>button{width:100%;text-align:left;opacity:1}.e5-status-card .e4-line-bottom strong{color:#3d6943}.e5-status-card.ready .e4-line-bottom strong{color:#315170}.e5-status-card.paid .e4-line-bottom strong{color:#52715a}.e5-status-card.cancelled .e4-line-bottom strong{color:#985454}.e5-status-card.missing_details .e4-line-bottom strong{color:#98540b}.e5-menu-item{display:flex;align-items:center;justify-content:space-between;width:100%;padding:16px 0;background:transparent;border:0;border-bottom:1px solid #ddd;text-align:left;font:inherit;color:#222}.e5-menu-item.danger{color:#985454}
+
+.e5-detail-status{border-radius:10px;min-height:48px;display:flex;align-items:center;margin-bottom:10px;background:#e4e4e4;color:#555;font-size:16px;font-weight:600}.e5-detail-status.ready{background:#cfe2fa;color:#315170}.e5-detail-status.issued{background:#c5e5c8;color:#3d6943}.e5-detail-status.paid{background:#f0f5ef;color:#52715a}.e5-detail-status.cancelled{background:#f1e7e7;color:#985454}.e5-detail-status.missing_details{background:#f9e5c7;color:#98540b}.e5-detail-status>span{padding:12px}.e5-detail-status>button{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:48px;padding:8px 12px;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}.e5-detail-status>button>span:last-child{text-align:right;font-size:14px}.e5-detail-pdfs{display:flex;gap:10px;margin-bottom:12px}.e5-detail-pdfs>button{flex:1;min-width:0;height:48px;border:2px solid #222;border-radius:10px;background:#fff;color:#222;font:inherit;font-weight:700;cursor:pointer}
