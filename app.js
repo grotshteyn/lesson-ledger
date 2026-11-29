@@ -1,9 +1,9 @@
 import {actionBar} from './frontend/action-bar.js';
 import {sectionSummary,openSectionSheet,saveBillingSection,parseSection} from './frontend/settings-sections.js?v=162-dialog';
 import {shellMarkup,bindShell} from './frontend/shell.js?v=fab-162';
-import {mountStudents} from './students/students.js?v=name-conflict';
+import {mountStudents} from './students/students.js?v=e5-payment';
 import {mountLessons} from './lessons/lessons.js?v=162-dialog';
-import {mountInvoices,supabaseInvoiceAdapter} from './invoices/invoices.js?v=address-warning';
+import {mountInvoices,supabaseInvoiceAdapter} from './invoices/invoices.js?v=e5-payment';
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.57.0';
 const supabase=createClient('https://zcszskoegwgcjgqsfmfx.supabase.co','sb_publishable_7U5badP6_IAFBOOYKNNF6A_ZW4XqSK0',{auth:{detectSessionInUrl:true,autoRefreshToken:true,persistSession:true}});
 const root=document.querySelector('#app');let user=null,ledger=null,settings=null,step=0,draft={},editing=false;const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
@@ -168,10 +168,10 @@ function routeTab(tab,options={}){
  renderTab(tab);
  const mountRoot=$('ll-module-root');
  if(tab==='invoices'){
-  activeModule=mountInvoices({root:mountRoot,adapter:supabaseInvoiceAdapter(supabase),initialInvoiceId:options.invoiceId,onBack:options.returnLessonId?()=>routeTab('lessons',{lessonId:options.returnLessonId,studentId:options.returnStudentId}):null,onSubpageChange:hidden=>{root.querySelector('.ll-tabs')?.classList.toggle('ll-hidden',hidden);root.querySelector('.ll-header')?.classList.toggle('ll-hidden',hidden);}});
+  activeModule=mountInvoices({root:mountRoot,adapter:supabaseInvoiceAdapter(supabase),initialInvoiceId:options.invoiceId,onBack:options.returnInvoiceStudentId?()=>routeTab('students',{studentId:options.returnInvoiceStudentId,studentTab:options.returnStudentTab}):options.returnLessonId?()=>routeTab('lessons',{lessonId:options.returnLessonId,studentId:options.returnStudentId}):null,onSubpageChange:hidden=>{root.querySelector('.ll-tabs')?.classList.toggle('ll-hidden',hidden);root.querySelector('.ll-header')?.classList.toggle('ll-hidden',hidden);}});
  }else if(tab==='students'){
-  activeModule=mountStudents({root:mountRoot,supabase,today,onSubpageChange:hidden=>{root.querySelector('.ll-tabs')?.classList.toggle('ll-hidden',hidden);root.querySelector('.ll-header')?.classList.toggle('ll-hidden',hidden);},onLessonCreate:id=>routeTab('lessons',{studentId:id}),onLessonOpen:(id,studentId)=>routeTab('lessons',{lessonId:id,studentId})});
-  if(options.studentId)activeModule.open?.(options.studentId,'lessons');
+  activeModule=mountStudents({root:mountRoot,supabase,today,onSubpageChange:hidden=>{root.querySelector('.ll-tabs')?.classList.toggle('ll-hidden',hidden);root.querySelector('.ll-header')?.classList.toggle('ll-hidden',hidden);},onInvoiceOpen:(invoiceId,id,tab)=>routeTab('invoices',{invoiceId,returnInvoiceStudentId:id,returnStudentTab:tab}),onLessonCreate:id=>routeTab('lessons',{studentId:id}),onLessonOpen:(id,studentId)=>routeTab('lessons',{lessonId:id,studentId})});
+  if(options.studentId)activeModule.open?.(options.studentId,options.studentTab||'lessons');
  }else{
   activeModule=mountLessons({root:mountRoot,supabase,today,onSubpageChange:hidden=>{root.querySelector('.ll-tabs')?.classList.toggle('ll-hidden',hidden);root.querySelector('.ll-header')?.classList.toggle('ll-hidden',hidden);},initialStudentId:options.studentId,initialLessonId:options.lessonId,onInvoiceOpen:(invoiceId,lessonId,studentId)=>routeTab('invoices',{invoiceId,returnLessonId:lessonId,returnStudentId:studentId}),onBack:()=>options.studentId?routeTab('students',{studentId:options.studentId}):routeTab('lessons')});
   if(options.lessonId)activeModule.openLesson(options.lessonId,options.studentId);
