@@ -1,5 +1,8 @@
 // German UI boundary for Supabase/PostgREST errors. Do not display raw backend text.
+export const isStudentNameDuplicate = error => /\bstudent_name_duplicate\b/i.test(typeof error==='string'?error:String(error?.message||''));
+export const studentNameDuplicateMessage = 'Ein Schüler mit diesem Namen existiert bereits.';
 const rules = [
+  [/\bstudent_name_duplicate\b/i,studentNameDuplicateMessage],
   [/monthly flat has no per-lesson charge/i,'Bei einer aktiven Monatspauschale muss der Stundenpreis 0,00 € betragen. Die Unterrichtsstunde ist bereits durch die Monatspauschale abgedeckt.'],
   [/monthly billing changes must start on the first day of a month/i,'Änderungen der Monatspauschale sind nur zum Monatsersten möglich. Bitte ein passendes Gültigkeitsdatum wählen.'],
   [/effective date required/i,'Bitte ein Gültigkeitsdatum angeben.'],
