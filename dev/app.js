@@ -1,9 +1,9 @@
-import {actionBar} from './frontend/action-bar.js';
-import {sectionSummary,openSectionSheet,saveBillingSection,parseSection} from './frontend/settings-sections.js?v=162-dialog';
-import {shellMarkup,bindShell} from './frontend/shell.js?v=fab-162';
-import {mountStudents} from './students/students.js?v=e5-status-menu';
-import {mountLessons} from './lessons/lessons.js?v=162-dialog';
-import {mountInvoices,supabaseInvoiceAdapter} from './invoices/invoices.js?v=e5-detail-actions';
+import {actionBar} from './frontend/action-bar.js?v=806c7d46932a5897f25b0effbc9f3b8569759f0e';
+import {sectionSummary,openSectionSheet,saveBillingSection,parseSection} from './frontend/settings-sections.js?v=806c7d46932a5897f25b0effbc9f3b8569759f0e';
+import {shellMarkup,bindShell} from './frontend/shell.js?v=806c7d46932a5897f25b0effbc9f3b8569759f0e';
+import {mountStudents} from './students/students.js?v=806c7d46932a5897f25b0effbc9f3b8569759f0e';
+import {mountLessons} from './lessons/lessons.js?v=806c7d46932a5897f25b0effbc9f3b8569759f0e';
+import {mountInvoices,supabaseInvoiceAdapter} from './invoices/invoices.js?v=806c7d46932a5897f25b0effbc9f3b8569759f0e';
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.57.0';
 const DEV_URL='https://spfhhvkizyeyfjeulqsc.supabase.co';
 if(new URL(DEV_URL).hostname!=='spfhhvkizyeyfjeulqsc.supabase.co')throw Error('DEV target mismatch');
@@ -20,7 +20,7 @@ const err=e=>{const n=$('error');if(n)n.textContent=germanError(e)};
 const addr=()=>draft.teacher_address||{street:'',postcode:'',city:'',country:'Deutschland'};
 const ibanValid=s=>{let v=(s||'').replace(/\s/g,'').toUpperCase();if(!/^[A-Z]{2}[0-9A-Z]{13,32}$/.test(v))return false;v=v.slice(4)+v.slice(0,4);let r=0;for(const c of v){const str=/[A-Z]/.test(c)?String(c.charCodeAt(0)-55):c;for(const digit of str)r=(r*10+Number(digit))%97}return r===1};
 const missing=s=>[['tax_number','Steuernummer'],['vat_mode','Umsatzsteuer'],['iban','IBAN']].filter(([k])=>!s?.[k]||s[k]==='unsure');
-const draftKey=()=>`ll-draft:${user?.id||'guest'}`;const stepKey=()=>`ll-step:${user?.id||'guest'}`;const lastUseKey=()=>`ll-last-use:${user?.id||'guest'}`;const DAY=86400000;let otpSentAt=0,recoveryMode=false;const defaultDraft=()=>({teacher_name:'',teacher_address:{street:'',postcode:'',city:'',country:'Deutschland'},teacher_email:user?.email||'',tax_number:'',vat_mode:'',iban:'',bank_name:'',payment_days:14,cancellation_rule:'24h',phone:''});
+const draftKey=()=>`ll-dev-draft:${user?.id||'guest'}`;const stepKey=()=>`ll-dev-step:${user?.id||'guest'}`;const lastUseKey=()=>`ll-dev-last-use:${user?.id||'guest'}`;const DAY=86400000;let otpSentAt=0,recoveryMode=false;const defaultDraft=()=>({teacher_name:'',teacher_address:{street:'',postcode:'',city:'',country:'Deutschland'},teacher_email:user?.email||'',tax_number:'',vat_mode:'',iban:'',bank_name:'',payment_days:14,cancellation_rule:'24h',phone:''});
 function login(){
  frame('<div class="auth-heading"><div class="auth-mark" aria-hidden="true"></div><h1>Lesson Ledger</h1><p class="muted">Unterricht, Notizen und Rechnungen für Privatlehrkräfte.</p></div>'+
  '<form id="loginForm" class="card auth-card"><h2>Anmelden</h2>'+
