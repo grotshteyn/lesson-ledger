@@ -1,0 +1,101 @@
+name: Deploy PROD
+on:
+  workflow_dispatch:
+    inputs:
+      approved_sha:
+        description: 'Explicitly approved full main commit SHA'
+        required: true
+        type: string
+concurrency:
+  group: lesson-ledger-pages-publish
+  cancel-in-progress: false
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && inputs.approved_sha == github.sha
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: source
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: pages-deploy
+          path: snapshot
+      - name: Build and verify isolated target
+        env:
+          TARGET: prod
+          BUILD: ${{ github.run_number }}.${{ github.run_attempt }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          cp source/{index.html,app.js,style.css} build/
+          for dir in frontend students lessons invoices; do
+            mkdir -p "build/$dir"
+            cp source/"$dir"/*.js source/"$dir"/*.css "build/$dir/"
+          done
+          grep -q 'zcszskoegwgcjgqsfmfx.supabase.co' build/app.js
+          if grep -R -l 'spfhhvkizyeyfjeulqsc' build; then exit 1; fi
+          if grep -q 'll-dev-footer' build/index.html; then exit 1; fi
+          grep -q "context:'settings'" build/app.js
+          python3 -c 'from pathlib import Path; import os; p=Path("build/app.js"); s=p.read_text(); needle="+actionBar(\x27<button type=\"button\" id=\"ll-settings-close\">"; assert s.count(needle)==1; p.write_text(s.replace(needle,"+\x27<p class=\"muted\">PROD · Build "+os.environ["BUILD"]+" · "+os.environ["SHA"][:7]+"</p>\x27"+needle))'
+          python3 - <<'PY'
+          import os,re,pathlib
+          sha=os.environ['SHA']
+          for p in pathlib.Path('build').rglob('*'):
+              if p.suffix not in ('.html','.js','.css'): continue
+              s=p.read_text()
+              s=re.sub(r'(\.{1,2}/[\w./-]+\.(?:js|css))(?:\?v=[\w.-]+)?',lambda m:m.group(1)+'?v='+sha,s)
+              p.write_text(s)
+          PY
+          for file in $(find build -name '*.js'); do node --input-type=module --check < "$file"; done
+      - name: Prepare combined website without modifying other environment
+        run: |
+          set -euo pipefail
+          cp build/{index.html,app.js,style.css} snapshot/
+          for dir in frontend students lessons invoices; do rsync -a --delete build/"$dir"/ snapshot/"$dir"/; done
+          cd snapshot
+          git add -A
+          if git diff --cached --name-only | grep -E '^dev/'; then exit 1; fi
+          cd ..
+          mkdir -p site/dev
+          for root in snapshot snapshot/dev; do
+            target=site
+            if [ "$root" = snapshot/dev ]; then target=site/dev; fi
+            cp "$root"/{index.html,app.js,style.css} "$target/"
+            for dir in frontend students lessons invoices; do
+              mkdir -p "$target/$dir"
+              cp "$root/$dir/"*.js "$root/$dir/"*.css "$target/$dir/"
+            done
+          done
+          grep -q 'zcszskoegwgcjgqsfmfx.supabase.co' site/app.js
+          grep -q 'spfhhvkizyeyfjeulqsc.supabase.co' site/dev/app.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-prod-site
+          path: site/
+      - name: Save approved snapshot
+        if: vars.PAGES_DEPLOY_ENABLED == 'true'
+        working-directory: snapshot
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish PROD ${GITHUB_SHA}"
+            git push origin HEAD:pages-deploy
+          fi
+      - uses: actions/upload-pages-artifact@v3
+        if: vars.PAGES_DEPLOY_ENABLED == 'true'
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
+        if: vars.PAGES_DEPLOY_ENABLED == 'true'
+        id: deployment
