@@ -1,11 +1,10 @@
 import { createClient } from "npm:@supabase/supabase-js@2.57.0";
-import { PDFDocument, StandardFonts, rgb, degrees } from "npm:pdf-lib@1.17.1";
+import { PDFDocument, StandardFonts, rgb } from "npm:pdf-lib@1.17.1";
 
 const url = Deno.env.get("SUPABASE_URL")!;
 const anon = Deno.env.get("SUPABASE_ANON_KEY")!;
 const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const bucket = "invoice-pdfs";
-const isDev = new URL(url).hostname === "spfhhvkizyeyfjeulqsc.supabase.co";
 
 // Helvetica's WinAnsi encoding supports German umlauts, ß and the euro sign.
 // Replace only characters outside the font's repertoire, not German text.
@@ -103,7 +102,7 @@ async function handleRequest(req: Request): Promise<Response> {
   const { data: cancellation, error: cancellationError } = await client.from("invoices").select("invoice_number").eq("original_invoice_id",invoiceId).eq("kind","cancellation").limit(1).maybeSingle();
   if (cancellationError) return error("cancellation_lookup_failed",500);
   const voided = invoice.kind === "standard" && !!cancellation;
-  const path = invoice.ledger_id + "/" + invoice.id + (voided ? "-voided-v1.pdf" : "-subject-v5.pdf") + (isDev ? "-dev-watermark-v1.pdf" : "");
+  const path = invoice.ledger_id + "/" + invoice.id + (voided ? "-voided-v1.pdf" : "-subject-v5.pdf");
   const existing = await admin.storage.from(bucket).createSignedUrl(path, 300);
   if (existing.data?.signedUrl) {
     return new Response(JSON.stringify({ status: "ready", url: existing.data.signedUrl }), {
@@ -146,17 +145,7 @@ async function handleRequest(req: Request): Promise<Response> {
     if (current) result.push(current);
     return result.length ? result : [""];
   };
-  const addPage = () => {
-    const p = pdf.addPage([W, H]);
-    if (isDev) {
-      const mark = "TEST - KEINE GÜLTIGE RECHNUNG";
-      const size = 28, angle = 40, radians = angle * Math.PI / 180;
-      const width = bold.widthOfTextAtSize(mark, size);
-      p.drawText(mark, { x: W/2 - width/2*Math.cos(radians), y: H/2 - width/2*Math.sin(radians), size, font: bold, color: rgb(0.82,0.82,0.82), rotate: degrees(angle) });
-    }
-    return p;
-  };
-  let page = addPage();
+  let page = pdf.addPage([W, H]);
   const put = (v: unknown, x: number, y: number, size = 10, strong = false, color = ink) =>
     page.drawText(clean(v), { x, y, size, font: strong ? bold : font, color });
   const putRight = (v: unknown, y: number, size = 10, strong = false) => {
@@ -220,7 +209,7 @@ async function handleRequest(req: Request): Promise<Response> {
   };
   const newPage = () => {
     footer();
-    page = addPage();
+    page = pdf.addPage([W, H]);
     put("Rechnung " + clean(invoice.invoice_number) + " (Fortsetzung)", L, 783, 10, true);
     y = 742;
     tableHeader();
