@@ -1,6 +1,6 @@
-import {floatingAction} from '../frontend/floating-action.js?v=6648f17af0310999aa22e2c45bd585463a4c2652';
-import {germanBackendError} from '../frontend/backend-errors.js?v=6648f17af0310999aa22e2c45bd585463a4c2652';
-import {actionBar} from '../frontend/action-bar.js?v=6648f17af0310999aa22e2c45bd585463a4c2652';
+import {floatingAction} from '../frontend/floating-action.js?v=f092fc36d1712011e28530134b855a12e6ae6427';
+import {germanBackendError} from '../frontend/backend-errors.js?v=f092fc36d1712011e28530134b855a12e6ae6427';
+import {actionBar} from '../frontend/action-bar.js?v=f092fc36d1712011e28530134b855a12e6ae6427';
 // E3 isolated UI. The integrator mounts this inside the shell's content root.
 export const lessonWeekGroups = (rows) => {
   const monday = date => { const [y,m,day] = date.split('-').map(Number); const d = new Date(Date.UTC(y,m-1,day)); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return d.toISOString().slice(0, 10); };
