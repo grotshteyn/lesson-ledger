@@ -1,13 +1,12 @@
-import {actionBar} from './frontend/action-bar.js?v=806c7d46932a5897f25b0effbc9f3b8569759f0e';
-import {sectionSummary,openSectionSheet,saveBillingSection,parseSection} from './frontend/settings-sections.js?v=806c7d46932a5897f25b0effbc9f3b8569759f0e';
-import {shellMarkup,bindShell} from './frontend/shell.js?v=806c7d46932a5897f25b0effbc9f3b8569759f0e';
-import {mountStudents} from './students/students.js?v=806c7d46932a5897f25b0effbc9f3b8569759f0e';
-import {mountLessons} from './lessons/lessons.js?v=806c7d46932a5897f25b0effbc9f3b8569759f0e';
-import {mountInvoices,supabaseInvoiceAdapter} from './invoices/invoices.js?v=806c7d46932a5897f25b0effbc9f3b8569759f0e';
+import {environment} from './frontend/environment.js?v=0cf5d2a34c13d3247dc7928a2e4cf7d29e4509a8';
+import {actionBar} from './frontend/action-bar.js?v=0cf5d2a34c13d3247dc7928a2e4cf7d29e4509a8';
+import {sectionSummary,openSectionSheet,saveBillingSection,parseSection} from './frontend/settings-sections.js?v=0cf5d2a34c13d3247dc7928a2e4cf7d29e4509a8';
+import {shellMarkup,bindShell} from './frontend/shell.js?v=0cf5d2a34c13d3247dc7928a2e4cf7d29e4509a8';
+import {mountStudents} from './students/students.js?v=0cf5d2a34c13d3247dc7928a2e4cf7d29e4509a8';
+import {mountLessons} from './lessons/lessons.js?v=0cf5d2a34c13d3247dc7928a2e4cf7d29e4509a8';
+import {mountInvoices,supabaseInvoiceAdapter} from './invoices/invoices.js?v=0cf5d2a34c13d3247dc7928a2e4cf7d29e4509a8';
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.57.0';
-const DEV_URL='https://spfhhvkizyeyfjeulqsc.supabase.co';
-if(new URL(DEV_URL).hostname!=='spfhhvkizyeyfjeulqsc.supabase.co')throw Error('DEV target mismatch');
-const supabase=createClient(DEV_URL,'sb_publishable_p2vBIdBboeOeZ5mVsBnMqg_THORQh4R',{auth:{detectSessionInUrl:true,autoRefreshToken:true,persistSession:true,storageKey:'lesson-ledger-dev-auth'}});
+const supabase=createClient(environment.url,environment.key,{auth:{detectSessionInUrl:true,autoRefreshToken:true,persistSession:true,...(environment.dev?{storageKey:'lesson-ledger-dev-auth'}:{})}});
 const root=document.querySelector('#app');let user=null,ledger=null,settings=null,step=0,draft={},editing=false;const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const nextMonthFirst=()=>{const d=new Date();return `${d.getFullYear()+(d.getMonth()===11?1:0)}-${String((d.getMonth()+1)%12+1).padStart(2,'0')}-01`};
 const steps=[['teacher_name','Welcher Name soll auf deinen Rechnungen stehen?'],['teacher_address','Wie lautet deine Postanschrift?'],['teacher_email','Unter welcher E-Mail-Adresse können dich Zahlende erreichen?'],['tax_number','Wie lautet deine Steuernummer?'],['vat_mode','Wie berechnest du Umsatzsteuer?'],['iban','Wohin sollen Zahlende überweisen?'],['payment_days','Wie viele Tage haben Zahlende zum Bezahlen?'],['cancellation_rule','Deine Stornoregel'],['invoice_numbering','Rechnungsnummerierung'],['summary','Alles richtig?']];
@@ -20,7 +19,7 @@ const err=e=>{const n=$('error');if(n)n.textContent=germanError(e)};
 const addr=()=>draft.teacher_address||{street:'',postcode:'',city:'',country:'Deutschland'};
 const ibanValid=s=>{let v=(s||'').replace(/\s/g,'').toUpperCase();if(!/^[A-Z]{2}[0-9A-Z]{13,32}$/.test(v))return false;v=v.slice(4)+v.slice(0,4);let r=0;for(const c of v){const str=/[A-Z]/.test(c)?String(c.charCodeAt(0)-55):c;for(const digit of str)r=(r*10+Number(digit))%97}return r===1};
 const missing=s=>[['tax_number','Steuernummer'],['vat_mode','Umsatzsteuer'],['iban','IBAN']].filter(([k])=>!s?.[k]||s[k]==='unsure');
-const draftKey=()=>`ll-dev-draft:${user?.id||'guest'}`;const stepKey=()=>`ll-dev-step:${user?.id||'guest'}`;const lastUseKey=()=>`ll-dev-last-use:${user?.id||'guest'}`;const DAY=86400000;let otpSentAt=0,recoveryMode=false;const defaultDraft=()=>({teacher_name:'',teacher_address:{street:'',postcode:'',city:'',country:'Deutschland'},teacher_email:user?.email||'',tax_number:'',vat_mode:'',iban:'',bank_name:'',payment_days:14,cancellation_rule:'24h',phone:''});
+const draftKey=()=>`${environment.storagePrefix}-draft:${user?.id||'guest'}`;const stepKey=()=>`${environment.storagePrefix}-step:${user?.id||'guest'}`;const lastUseKey=()=>`${environment.storagePrefix}-last-use:${user?.id||'guest'}`;const DAY=86400000;let otpSentAt=0,recoveryMode=false;const defaultDraft=()=>({teacher_name:'',teacher_address:{street:'',postcode:'',city:'',country:'Deutschland'},teacher_email:user?.email||'',tax_number:'',vat_mode:'',iban:'',bank_name:'',payment_days:14,cancellation_rule:'24h',phone:''});
 function login(){
  frame('<div class="auth-heading"><div class="auth-mark" aria-hidden="true"></div><h1>Lesson Ledger</h1><p class="muted">Unterricht, Notizen und Rechnungen für Privatlehrkräfte.</p></div>'+
  '<form id="loginForm" class="card auth-card"><h2>Anmelden</h2>'+
@@ -224,7 +223,7 @@ function numberingValue(el,n){if(el.querySelector('[data-number-mode="yes"]').ge
 async function settingsPage(){
  const previousScreen=root.firstElementChild;let numbering=null;try{numbering=await readNumbering();}catch(e){numbering={editable:false,next_invoice_number:'Nicht verfügbar'};}if(root.firstElementChild!==previousScreen)return;
  const account='<section class="ll-setting-section"><div class="ll-setting-heading"><h2>Konto</h2><button type="button" id="ll-account-edit">Bearbeiten</button></div><div class="ll-setting-summary"><span>Anmelde-E-Mail</span><strong>'+escapeHTML(user.email)+'</strong></div><p id="ll-account-status" role="status"></p><button type="button" class="ll-setting-save ll-setting-secondary" id="ll-logout">Abmelden</button><button type="button" class="ll-setting-save ll-setting-secondary" id="ll-logout-all">Überall abmelden</button></section>';
- frame('<div class="ll-settings-page"><header class="ll-settings-heading"><h1>Einstellungen</h1></header>'+account+sectionSummary('contact',settings)+sectionSummary('payment',{...settings,invoiceNumbering:numbering})+'<p class="muted" id="ll-build-info">'+escapeHTML(document.querySelector('#ll-dev-footer').textContent)+'</p>'+actionBar('<button type="button" id="ll-settings-close">Zurück</button>',{count:1,context:'settings'})+'</div>','settings-screen');
+ frame('<div class="ll-settings-page"><header class="ll-settings-heading"><h1>Einstellungen</h1></header>'+account+sectionSummary('contact',settings)+sectionSummary('payment',{...settings,invoiceNumbering:numbering})+'<p class="muted" id="ll-build-info">'+escapeHTML(environment.buildInfo)+'</p>'+actionBar('<button type="button" id="ll-settings-close">Zurück</button>',{count:1,context:'settings'})+'</div>','settings-screen');
  $('ll-settings-close').onclick=()=>routeTab(activeTab);
  $('ll-account-edit').onclick=()=>openSectionSheet({section:'account',data:{email:user.email},onSave:async form=>{
   const email=form.elements.email.value.trim(),password=form.elements.password.value,confirmation=form.elements.confirm_password.value;
