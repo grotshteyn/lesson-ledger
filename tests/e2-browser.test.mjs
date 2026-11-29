@@ -100,9 +100,12 @@ test('E2: authenticated three-tab shell, add, pricing edit, pause and search',as
   await page.locator('[data-edit="pricing"]').waitFor();
   assert.match(await page.locator('.e2-screen').innerText(),/38,00/);
   await page.locator('[data-status]').click();
+  await page.locator('.e2-student-sheet [name="event"]').selectOption('pause');
   await page.locator('.e2-student-sheet [type="submit"]').click();
+  await page.getByRole('dialog',{name:'Bestätigung',exact:true}).getByRole('button',{name:'Speichern',exact:true}).click();
   await page.locator('.e2-student-sheet').waitFor({state:'detached'});
   await page.locator('[data-tab="details"]').waitFor();
+  assert.match(await page.locator('.e2-screen').innerText(),/Pausiert/i);
   await page.locator('[data-back]').click();
   await page.locator('#e2-search').fill('Anna');
   await page.locator('[data-student]').first().waitFor();
