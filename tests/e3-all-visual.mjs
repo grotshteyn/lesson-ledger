@@ -39,6 +39,7 @@ const context=await browser.newContext({viewport:{width:390,height:844},deviceSc
 const page=await context.newPage(),errors=[],records=[];
 page.on('pageerror',e=>errors.push(e.message));
 page.on('dialog',d=>d.accept());
+await page.route('https://*.supabase.co/**',route=>route.abort());
 await page.route('https://esm.sh/**',route=>route.fulfill({status:200,contentType:'application/javascript',headers:{'access-control-allow-origin':'*'},body:mock}));
 mkdirSync('browser-evidence/e3-all',{recursive:true});
 async function capture(name,selector){
