@@ -13,7 +13,7 @@ const escapeHTML=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const $=id=>document.getElementById(id);
 const button=(label,id,kind='primary')=>'<button type="button" id="'+id+'" class="'+kind+'">'+label+'</button>';
 const frame=(html,screen='')=>{document.body.className=screen;root.innerHTML='<main class="shell">'+html+'</main>'};
-const germanError=e=>{const message=String(e?.message||e||'');if(/invalid login credentials/i.test(message))return 'E-Mail-Adresse oder Passwort ist falsch.';if(/email not confirmed/i.test(message))return 'Bitte bestätige zuerst deine E-Mail-Adresse.';if(/rate limit|too many requests|over_email_send_rate_limit/i.test(message))return 'Zu viele Versuche. Bitte warte und versuche es später erneut.';if(/failed to fetch|network|fetch failed/i.test(message))return 'Verbindung fehlgeschlagen. Bitte prüfe deine Internetverbindung.';return 'Die Aktion konnte nicht abgeschlossen werden. Bitte versuche es erneut.';};
+const germanError=e=>{const message=String(e?.message||e||'');if(/\bstudent_name_duplicate\b/i.test(message))return 'Ein Schüler mit diesem Namen existiert bereits.';if(/invalid login credentials/i.test(message))return 'E-Mail-Adresse oder Passwort ist falsch.';if(/email not confirmed/i.test(message))return 'Bitte bestätige zuerst deine E-Mail-Adresse.';if(/rate limit|too many requests|over_email_send_rate_limit/i.test(message))return 'Zu viele Versuche. Bitte warte und versuche es später erneut.';if(/failed to fetch|network|fetch failed/i.test(message))return 'Verbindung fehlgeschlagen. Bitte prüfe deine Internetverbindung.';return 'Die Aktion konnte nicht abgeschlossen werden. Bitte versuche es erneut.';};
 const err=e=>{const n=$('error');if(n)n.textContent=germanError(e)};
 const addr=()=>draft.teacher_address||{street:'',postcode:'',city:'',country:'Deutschland'};
 const ibanValid=s=>{let v=(s||'').replace(/\s/g,'').toUpperCase();if(!/^[A-Z]{2}[0-9A-Z]{13,32}$/.test(v))return false;v=v.slice(4)+v.slice(0,4);let r=0;for(const c of v){const str=/[A-Z]/.test(c)?String(c.charCodeAt(0)-55):c;for(const digit of str)r=(r*10+Number(digit))%97}return r===1};
@@ -322,14 +322,10 @@ function studentForm(prefill=''){
   if(!(Number(get('lessons_per_week'))>0))errors.push('Stunden pro Woche');
   if(errors.length)return err('Bitte prüfen: '+errors.join(', ')+'.');
   if(get('payer_email')&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(get('payer_email')))return err('Bitte eine gültige E-Mail-Adresse eingeben.');
-  const duplicateCheck=await supabase.rpc('find_students',{p_query:get('student_name'),p_status:'active',p_at:today()});
-  if(duplicateCheck.error)return err(duplicateCheck.error);
-  const duplicate=(duplicateCheck.data||[]).some(x=>normalizeStudentText(x.student_name)===normalizeStudentText(get('student_name')));
-  if(duplicate&&!confirm('Ein Schüler mit diesem Namen ist bereits vorhanden. Bitte prüfe, ob ein Kurzname hilft. Trotzdem speichern?'))return;
   const details={student_name:get('student_name'),nickname:get('nickname'),subject:get('subject'),minutes:duration,lessons_per_week:Number(get('lessons_per_week')),billing_mode:get('billing_mode'),price:get('price'),payer_name:$('studentPays').checked?get('student_name'):get('payer_name'),payer_email:get('payer_email'),payer_address:{street:get('payer_street'),postcode:get('payer_postcode'),city:get('payer_city'),country:'Deutschland'},location:get('location'),start_date:get('start_date')};
   $('saveStudent').disabled=true;
   const {data,error}=await supabase.rpc('create_student',{p_details:details});
-  if(error){$('saveStudent').disabled=false;return err(error);}
+  if(error){$('saveStudent').disabled=false;if(/\bstudent_name_duplicate\b/i.test(String(error.message||''))){const field=$('student_name');field.setCustomValidity('Ein Schüler mit diesem Namen existiert bereits.');field.addEventListener('input',()=>field.setCustomValidity(''),{once:true});field.reportValidity();return;}return err(error);}
   alert('Gespeichert: '+details.student_name+', '+details.subject+', '+details.minutes+' Min., '+details.price+' € '+(details.billing_mode==='monthly_flat'?'pro Monat':'pro Stunde'));
   studentPage(data);
  };
