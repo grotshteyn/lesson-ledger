@@ -1,0 +1,24 @@
+name: DEV regression setup
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: lesson-ledger-dev-backend-tests
+  cancel-in-progress: false
+jobs:
+  setup:
+    if: github.ref == 'refs/heads/dev/frontend'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare dedicated DEV ledger
+        env:
+          DEV_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.DEV_SUPABASE_PUBLISHABLE_KEY }}
+          DEV_TEST_USER_EMAIL: ${{ secrets.DEV_TEST_USER_EMAIL }}
+          DEV_TEST_USER_PASSWORD: ${{ secrets.DEV_TEST_USER_PASSWORD }}
+        run: node tests/setup_dev_regression.mjs
