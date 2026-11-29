@@ -1,20 +1,14 @@
-name: API regression (test account)
+name: API regression (DEV only)
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'tests/**'
-      - 'supabase/migrations/**'
-      - '.github/workflows/api-regression.yml'
 permissions:
   contents: read
 concurrency:
-  group: lesson-ledger-api-regression
+  group: lesson-ledger-dev-backend-tests
   cancel-in-progress: false
 jobs:
   regression:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/dev/frontend'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -22,9 +16,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Run authenticated API tests
+      - name: Run authenticated DEV API tests
         env:
-          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
-          TEST_USER_EMAIL: ${{ secrets.TEST_USER_EMAIL }}
-          TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
+          DEV_SUPABASE_URL: https://spfhhvkizyeyfjeulqsc.supabase.co
+          DEV_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.DEV_SUPABASE_PUBLISHABLE_KEY }}
+          DEV_TEST_USER_EMAIL: ${{ secrets.DEV_TEST_USER_EMAIL }}
+          DEV_TEST_USER_PASSWORD: ${{ secrets.DEV_TEST_USER_PASSWORD }}
+          DEV_TEST_OWNER_ID: ${{ vars.DEV_TEST_OWNER_ID }}
+          DEV_TEST_LEDGER_ID: ${{ vars.DEV_TEST_LEDGER_ID }}
         run: node tests/api_regression.mjs
