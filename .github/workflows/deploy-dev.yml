@@ -56,7 +56,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p snapshot/dev
-          rsync -a --delete build/ snapshot/dev/
+          rsync -ac --delete build/ snapshot/dev/
+          cmp build/index.html snapshot/dev/index.html
+          cmp build/frontend/environment.js snapshot/dev/frontend/environment.js
           cd snapshot
           git add -A
           if git diff --cached --name-only | grep -v '^dev/'; then exit 1; fi
@@ -72,6 +74,8 @@ jobs:
             done
           done
           grep -q 'zcszskoegwgcjgqsfmfx.supabase.co' site/app.js site/frontend/environment.js 2>/dev/null || grep -q 'zcszskoegwgcjgqsfmfx.supabase.co' site/app.js
+          cmp build/index.html site/dev/index.html
+          cmp build/frontend/environment.js site/dev/frontend/environment.js
           grep -q 'spfhhvkizyeyfjeulqsc.supabase.co' site/dev/app.js site/dev/frontend/environment.js 2>/dev/null || grep -q 'spfhhvkizyeyfjeulqsc.supabase.co' site/dev/app.js
       - uses: actions/upload-artifact@v4
         with:
@@ -96,7 +100,11 @@ jobs:
       - name: Save approved snapshot
         run: |
           set -euo pipefail
-          rsync -a --delete site/dev/ snapshot/dev/
+          grep -Fq "${GITHUB_SHA:0:7}" site/dev/index.html
+          grep -Fq "${GITHUB_SHA:0:7}" site/dev/frontend/environment.js
+          rsync -ac --delete site/dev/ snapshot/dev/
+          cmp site/dev/index.html snapshot/dev/index.html
+          cmp site/dev/frontend/environment.js snapshot/dev/frontend/environment.js
           cd snapshot
           git add -A
           if git diff --cached --name-only | grep -v '^dev/'; then exit 1; fi

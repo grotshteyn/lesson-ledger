@@ -59,7 +59,7 @@ jobs:
         run: |
           set -euo pipefail
           cp build/{index.html,app.js,style.css} snapshot/
-          for dir in frontend students lessons invoices; do rsync -a --delete build/"$dir"/ snapshot/"$dir"/; done
+          for dir in frontend students lessons invoices; do rsync -ac --delete build/"$dir"/ snapshot/"$dir"/; done
           cd snapshot
           git add -A
           if git diff --cached --name-only | grep -E '^dev/'; then exit 1; fi
@@ -100,7 +100,7 @@ jobs:
         run: |
           set -euo pipefail
           cp site/{index.html,app.js,style.css} snapshot/
-          for dir in frontend students lessons invoices; do rsync -a --delete site/"$dir"/ snapshot/"$dir"/; done
+          for dir in frontend students lessons invoices; do rsync -ac --delete site/"$dir"/ snapshot/"$dir"/; done
           cd snapshot
           git add -A
           if git diff --cached --name-only | grep -E '^dev/'; then exit 1; fi
