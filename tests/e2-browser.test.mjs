@@ -106,7 +106,7 @@ test('E2: authenticated three-tab shell, add, pricing edit, pause and search',as
   await page.locator('.e2-student-sheet').waitFor({state:'detached'});
   await page.locator('[data-tab="details"]').waitFor();
   assert.match(await page.locator('.e2-screen').innerText(),/Pausiert/i);
-  await page.locator('[data-back]').click();
+  await page.locator('[data-done]').click();
   await page.locator('#e2-search').fill('Anna');
   await page.locator('[data-student]').first().waitFor();
   assert.match(await page.locator('#e2-results').innerText(),/Anna Test/);
