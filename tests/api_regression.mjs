@@ -1,31 +1,46 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 const url = 'https://spfhhvkizyeyfjeulqsc.supabase.co';
-const owner = process.env.DEV_TEST_OWNER_ID;
-const ledger = process.env.DEV_TEST_LEDGER_ID;
+assert.equal(process.env.GITHUB_REF,'refs/heads/dev/frontend');
 const key = process.env.DEV_SUPABASE_PUBLISHABLE_KEY;
 const email = process.env.DEV_TEST_USER_EMAIL;
 const password = process.env.DEV_TEST_USER_PASSWORD;
 assert.equal(process.env.DEV_SUPABASE_URL,url,'Refusing non-DEV target');
 assert.equal(key,'sb_publishable_p2vBIdBboeOeZ5mVsBnMqg_THORQh4R','Unexpected DEV key');
 const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-assert(uuid.test(owner||'') && uuid.test(ledger||'') && email && password,'Missing dedicated DEV test credentials');
-assert.notEqual(owner,'feb42e04-41d2-4e71-a377-ec882c3ea99b');
-assert.notEqual(ledger,'93def825-755a-4619-879c-d776e2e8db67');
+assert(email && password,'Missing dedicated DEV test credentials');
 let token;
 async function request(path, body) {
- const response = await fetch(url+path,{method:body===undefined?'GET':'POST',headers:{apikey:key, 'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(30000)});
- const data=await response.json();
+ const response = await fetch(url+path,{method:body===undefined?'GET':'POST',redirect:'error',headers:{apikey:key, 'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(30000)});
+ const raw=await response.text();
+ const data=raw?JSON.parse(raw):null;
  if(!response.ok) throw new Error(path+' HTTP '+response.status+' '+(data.code??'')+' '+(path.startsWith('/auth/')?'authentication failed':data.message??''));
  return data;
 }
 const rpc=(name,args)=>request('/rest/v1/rpc/'+name,args);
 const session=await request('/auth/v1/token?grant_type=password',{email,password});
-assert.equal(session.user.id,owner,'Unexpected test account');
+const owner=session.user.id;
+assert(uuid.test(owner));
+assert.notEqual(owner,'feb42e04-41d2-4e71-a377-ec882c3ea99b');
 token=session.access_token;
+await rpc('ensure_my_ledger',{});
 const ledgers=await request('/rest/v1/ledgers?select=id,owner_id');
+assert.equal(ledgers.length,1);
+const ledger=ledgers[0].id;
+assert(uuid.test(ledger));
+assert.notEqual(ledger,'93def825-755a-4619-879c-d776e2e8db67');
 assert.deepEqual(ledgers,[{id:ledger,owner_id:owner}],'Unexpected visible ledgers');
 console.log('PASS authenticated dedicated ledger');
+const settings=await request('/rest/v1/billing_settings_versions?select=id&ledger_id=eq.'+ledger);
+if(settings.length===0){
+ await request('/rest/v1/billing_settings_versions',{
+  ledger_id:ledger,teacher_name:'DEV Regression Test',
+  teacher_address:{street:'Testweg 1',postcode:'12345',city:'Teststadt'},
+  teacher_email:'regression@example.invalid',tax_number:'123/456/78901',
+  iban:'DE00000000000000000000',vat_mode:'small_business'
+ });
+ console.log('PASS synthetic initial billing settings');
+}
 const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Berlin',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const month=today.slice(0,7)+'-01';
 const d=new Date(month+'T00:00:00Z');d.setUTCMonth(d.getUTCMonth()-1);
