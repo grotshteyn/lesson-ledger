@@ -1,6 +1,6 @@
 import {confirmAction} from '../frontend/confirmation.js?v=162-dialog';
 import {floatingAction} from '../frontend/floating-action.js?v=162';
-import {germanBackendError} from '../frontend/backend-errors.js';
+import {germanBackendError,isStudentNameDuplicate,studentNameDuplicateMessage} from '../frontend/backend-errors.js?v=student-name-conflict';
 import {actionBar} from '../frontend/action-bar.js';
 // E2 Students screens. Mount only after the shell has selected the Schüler route.
 // All writes use existing tenant-scoped Supabase RPCs; no direct DB mutations.
@@ -94,7 +94,7 @@ export function mountStudents({root,supabase,onBack=()=>{},onLessonCreate=()=>{}
   const rows=(await Promise.all(['active','paused','ended'].map(p_status=>rpc('find_students',{p_query:'',p_status,p_at:at})))).flat();
   return duplicateNames(rows,name,excludeId);
  };
- const nameError=form=>{const field=form.elements.student_name;field.setCustomValidity('Dieser Schülername ist bereits vergeben. Bitte wähle einen eindeutigen Namen.');field.addEventListener('input',()=>field.setCustomValidity(''),{once:true});field.reportValidity();};
+ const nameError=form=>{const field=form.elements.student_name;field.setCustomValidity(studentNameDuplicateMessage);field.addEventListener('input',()=>field.setCustomValidity(''),{once:true});field.reportValidity();};
  const backButton='<button type="button" class="e2-back" data-back aria-label="Zurück">‹</button>';
  const footer=(save='Speichern')=>actionBar(`<button type="button" class="e2-secondary" data-cancel>Abbrechen</button><button class="e2-primary" type="submit">${save}</button>`,{context:'student-edit'});
  const loading=()=>render('<p role="status">Wird geladen …</p>');
@@ -136,7 +136,7 @@ export function mountStudents({root,supabase,onBack=()=>{},onLessonCreate=()=>{}
    try{
     if(await nameTaken(name))return nameError(form);
     await rpc('create_student',{p_details:payload});await list();
-   }catch(error){showError(error)}finally{if(submit.isConnected)submit.disabled=false}
+   }catch(error){if(form.elements.student_name&&isStudentNameDuplicate(error))nameError(form);else showError(error)}finally{if(submit.isConnected)submit.disabled=false}
   });
  }
  async function detailPage(id,tab='lessons'){
@@ -208,7 +208,7 @@ export function mountStudents({root,supabase,onBack=()=>{},onLessonCreate=()=>{}
      await rpc('change_student_with_repricing',{p_student_id:id,p_effective_from:at,p_changes:{...other,price,billing_mode},p_reprice:false,p_idempotency_key:crypto.randomUUID()});
     }else await rpc('change_student',{p_student_id:id,p_effective_from:at,p_changes:changes});
     sheet?.close();await detailPage(id,'details');
-   }catch(error){showError(error)}finally{if(submit.isConnected)submit.disabled=false}
+   }catch(error){if(form.elements.student_name&&isStudentNameDuplicate(error))nameError(form);else showError(error)}finally{if(submit.isConnected)submit.disabled=false}
   });
  }
  function editStatus(id,v,current){
