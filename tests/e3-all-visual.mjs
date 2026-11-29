@@ -39,6 +39,7 @@ const context=await browser.newContext({viewport:{width:390,height:844},deviceSc
 const page=await context.newPage(),errors=[],records=[];
 page.on('pageerror',e=>errors.push(e.message));
 page.on('dialog',d=>d.accept());
+await page.route('https://*.supabase.co/**',route=>route.abort());
 await page.route('https://esm.sh/**',route=>route.fulfill({status:200,contentType:'application/javascript',headers:{'access-control-allow-origin':'*'},body:mock}));
 mkdirSync('browser-evidence/e3-all',{recursive:true});
 async function capture(name,selector){
@@ -67,22 +68,22 @@ try{
  await page.locator('[data-tab="details"]').click();
  await capture('04-student-details','.e2-card');
  await page.locator('[data-edit="pricing"]').click();
- await capture('06-edit-lessons-price','#e2-edit');
+ await capture('06-edit-lessons-price','.e2-student-sheet');
  await page.locator('[data-choice="billing_mode"][data-value="monthly_flat"]').click();
- assert.equal(await page.locator('#e2-edit [name="billing_mode"]').inputValue(),'monthly_flat');
+ assert.equal(await page.locator('.e2-student-sheet [name="billing_mode"]').inputValue(),'monthly_flat');
  await page.locator('[data-choice="billing_mode"][data-value="per_lesson"]').click();
  await page.locator('[data-choice="length_choice"][data-value="60"]').click();
- assert.equal(await page.locator('#e2-edit input[type="hidden"][name="minutes"]').inputValue(),'60');
+ assert.equal(await page.locator('.e2-student-sheet input[type="hidden"][name="minutes"]').inputValue(),'60');
  await page.locator('[data-choice="length_choice"][data-value="other"]').click();
- assert.equal(await page.locator('#e2-edit input[type="hidden"][name="minutes"]').isDisabled(),true);
+ assert.equal(await page.locator('.e2-student-sheet input[type="hidden"][name="minutes"]').isDisabled(),true);
  await page.locator('[data-choice="length_choice"][data-value="45"]').click();
- assert.equal(await page.locator('#e2-edit input[type="hidden"][name="minutes"]').inputValue(),'45');
+ assert.equal(await page.locator('.e2-student-sheet input[type="hidden"][name="minutes"]').inputValue(),'45');
  await page.locator('[data-choice="location"][data-value="online"]').click();
- assert.equal(await page.locator('#e2-edit [name="location"]').inputValue(),'online');
+ assert.equal(await page.locator('.e2-student-sheet [name="location"]').inputValue(),'online');
  await page.locator('[data-choice="effective_choice"][data-value="next"]').click();
- assert.match(await page.locator('#e2-edit input[type="hidden"][name="effective_from"]').inputValue(),/^[0-9]{4}-[0-9]{2}-01$/);
+ assert.match(await page.locator('.e2-student-sheet input[type="hidden"][name="effective_from"]').inputValue(),/^[0-9]{4}-[0-9]{2}-01$/);
  await page.locator('[data-cancel]').click();
- await page.locator('[data-back]').click();
+ await page.locator('[data-done]').click();
  await page.locator('[data-add]').click();
  await capture('05-new-student','#e2-form');
  assert.equal(await page.locator('#e2-form [data-choice="length_choice"]').count(),5);

@@ -36,12 +36,12 @@ jobs:
             mkdir -p "build/$dir"
             cp source/"$dir"/*.js source/"$dir"/*.css "build/$dir/"
           done
-          grep -q 'spfhhvkizyeyfjeulqsc.supabase.co' build/app.js
+          python3 source/scripts/configure-build.py
+          grep -q 'spfhhvkizyeyfjeulqsc.supabase.co' build/frontend/environment.js
           if grep -R -l 'zcszskoegwgcjgqsfmfx' build; then exit 1; fi
           grep -q 'id="ll-dev-footer"' build/index.html
           grep -q 'lesson-ledger-dev-auth' build/app.js
-          grep -q 'lesson-ledger-dev:invoice-pending:v1' build/invoices/invoices.js
-          sed -i "s/Build lokal/Build ${BUILD} · ${SHA:0:7}/g" build/index.html
+          grep -q 'lesson-ledger-dev:invoice-pending:v1' build/frontend/environment.js
           python3 - <<'PY'
           import os,re,pathlib
           sha=os.environ['SHA']
@@ -56,7 +56,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p snapshot/dev
-          rsync -a --delete build/ snapshot/dev/
+          rsync -ac --delete build/ snapshot/dev/
+          cmp build/index.html snapshot/dev/index.html
+          cmp build/frontend/environment.js snapshot/dev/frontend/environment.js
           cd snapshot
           git add -A
           if git diff --cached --name-only | grep -v '^dev/'; then exit 1; fi
@@ -71,8 +73,10 @@ jobs:
               cp "$root/$dir/"*.js "$root/$dir/"*.css "$target/$dir/"
             done
           done
-          grep -q 'zcszskoegwgcjgqsfmfx.supabase.co' site/app.js
-          grep -q 'spfhhvkizyeyfjeulqsc.supabase.co' site/dev/app.js
+          grep -q 'zcszskoegwgcjgqsfmfx.supabase.co' site/app.js site/frontend/environment.js 2>/dev/null || grep -q 'zcszskoegwgcjgqsfmfx.supabase.co' site/app.js
+          cmp build/index.html site/dev/index.html
+          cmp build/frontend/environment.js site/dev/frontend/environment.js
+          grep -q 'spfhhvkizyeyfjeulqsc.supabase.co' site/dev/app.js site/dev/frontend/environment.js 2>/dev/null || grep -q 'spfhhvkizyeyfjeulqsc.supabase.co' site/dev/app.js
       - uses: actions/upload-artifact@v4
         with:
           name: verified-dev-site
@@ -96,7 +100,11 @@ jobs:
       - name: Save approved snapshot
         run: |
           set -euo pipefail
-          rsync -a --delete site/dev/ snapshot/dev/
+          grep -Fq "${GITHUB_SHA:0:7}" site/dev/index.html
+          grep -Fq "${GITHUB_SHA:0:7}" site/dev/frontend/environment.js
+          rsync -ac --delete site/dev/ snapshot/dev/
+          cmp site/dev/index.html snapshot/dev/index.html
+          cmp site/dev/frontend/environment.js snapshot/dev/frontend/environment.js
           cd snapshot
           git add -A
           if git diff --cached --name-only | grep -v '^dev/'; then exit 1; fi

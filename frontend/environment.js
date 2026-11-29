@@ -1,0 +1,1 @@
+export const environment=Object.freeze({"dev":true,"url":"https://spfhhvkizyeyfjeulqsc.supabase.co","key":"sb_publishable_p2vBIdBboeOeZ5mVsBnMqg_THORQh4R","storagePrefix":"ll-dev","invoicePendingKey":"lesson-ledger-dev:invoice-pending:v1","buildInfo":"DEV · v0.1.0 · Build lokal"});

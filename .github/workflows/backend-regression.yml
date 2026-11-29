@@ -1,14 +1,14 @@
-name: Backend regression
+name: Backend regression (DEV only)
 on:
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: lesson-ledger-backend-regression
+  group: lesson-ledger-dev-backend-tests
   cancel-in-progress: false
 jobs:
   regression:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/dev/frontend'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -17,5 +17,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y postgresql-client
       - name: Run SQL regression suite
         env:
-          TEST_DATABASE_URL: ${{ secrets.TEST_DATABASE_URL }}
+          DEV_TEST_DATABASE_URL: ${{ secrets.DEV_TEST_DATABASE_URL }}
+          DEV_TEST_OWNER_ID: ${{ vars.DEV_TEST_OWNER_ID }}
+          DEV_TEST_LEDGER_ID: ${{ vars.DEV_TEST_LEDGER_ID }}
         run: bash tests/run_backend_regression.sh

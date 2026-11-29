@@ -1,12 +1,17 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-const url = 'https://zcszskoegwgcjgqsfmfx.supabase.co';
-const owner = 'feb42e04-41d2-4e71-a377-ec882c3ea99b';
-const ledger = '93def825-755a-4619-879c-d776e2e8db67';
-const key = process.env.SUPABASE_PUBLISHABLE_KEY;
-const email = process.env.TEST_USER_EMAIL;
-const password = process.env.TEST_USER_PASSWORD;
-assert(key && email && password, 'Missing test credentials');
+const url = 'https://spfhhvkizyeyfjeulqsc.supabase.co';
+const owner = process.env.DEV_TEST_OWNER_ID;
+const ledger = process.env.DEV_TEST_LEDGER_ID;
+const key = process.env.DEV_SUPABASE_PUBLISHABLE_KEY;
+const email = process.env.DEV_TEST_USER_EMAIL;
+const password = process.env.DEV_TEST_USER_PASSWORD;
+assert.equal(process.env.DEV_SUPABASE_URL,url,'Refusing non-DEV target');
+assert.equal(key,'sb_publishable_p2vBIdBboeOeZ5mVsBnMqg_THORQh4R','Unexpected DEV key');
+const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+assert(uuid.test(owner||'') && uuid.test(ledger||'') && email && password,'Missing dedicated DEV test credentials');
+assert.notEqual(owner,'feb42e04-41d2-4e71-a377-ec882c3ea99b');
+assert.notEqual(ledger,'93def825-755a-4619-879c-d776e2e8db67');
 let token;
 async function request(path, body) {
  const response = await fetch(url+path,{method:body===undefined?'GET':'POST',headers:{apikey:key, 'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(30000)});
@@ -179,7 +184,7 @@ const preview=(s,m)=>rpc('get_invoice_preview',{p_student_id:s,p_billing_month:m
 async function gross(s,m,n){const p=await preview(s,m);assert.equal(Number(p.gross_amount),n);return p;}
 async function student(mode,price,start=past){
  const [student_name,payer_name,subject,street,postcode,city]=profiles[students.length];
- const s=await rpc('create_student',{p_details:{student_name,subject,start_date:start,minutes:60,lessons_per_week:1,billing_mode:mode,price,payer_name,payer_email:'familie.'+student_name.split(' ').at(-1).toLowerCase().replace('ü','ue')+'@example.com',payer_address:{street,postcode,city},location:'online'}});
+ const s=await rpc('create_student',{p_details:{student_name:student_name+' '+tag,subject,start_date:start,minutes:60,lessons_per_week:1,billing_mode:mode,price,payer_name,payer_email:'familie.'+student_name.split(' ').at(-1).toLowerCase().replace('ü','ue')+'@example.com',payer_address:{street,postcode,city},location:'online'}});
  students.push(s);console.log('Created test student '+s);return s;
 }
 async function lesson(s,date,rate){return rpc('log_lesson_v2',{p_student_id:s,p_lesson_date:date,p_rate:rate,p_minutes:60,p_status:'held',p_confirm_duplicate:true,p_idempotency_key:randomUUID()});}
@@ -328,10 +333,10 @@ try{
  }
  const a=await student('per_lesson',40);
  const futureDate=shift(month,2);
- await change(a,futureDate,{student_name:'Marie Werner-Schulz',nickname:'Mia',price:70,subject:'Physik'});
- await change(a,day(past,15),{student_name:'Marie Schulz',price:55,payer_name:'Sandra Schulz'});
+ await change(a,futureDate,{student_name:'Marie Werner-Schulz '+tag,nickname:'Mia',price:70,subject:'Physik'});
+ await change(a,day(past,15),{student_name:'Marie Schulz '+tag,price:55,payer_name:'Sandra Schulz'});
  const fd=await details(a,futureDate);
- assert.equal(fd.student_name,'Marie Schulz');assert.equal(Number(fd.rate),55);assert.equal(fd.nickname,'Mia');assert.equal(fd.subject,'Physik');assert.equal(fd.payer_name,'Sandra Schulz');
+ assert.equal(fd.student_name,'Marie Schulz '+tag);assert.equal(Number(fd.rate),55);assert.equal(fd.nickname,'Mia');assert.equal(fd.subject,'Physik');assert.equal(fd.payer_name,'Sandra Schulz');
  await log(a,day(past,16),null);
  await change(a,day(past,15),{price:80});
  await gross(a,past,55);
