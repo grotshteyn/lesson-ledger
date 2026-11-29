@@ -1,5 +1,8 @@
 # Lesson Ledger · Epic E1
 
+> [!CAUTION]
+> **LIVE PRODUCTION — REAL USER DATA (since 29 November 2026).** Database wipes, resets, destructive cleanup and development/testing against production are prohibited. See [mandatory production protection rules](AGENTS.md). These rules override historical testing notes below.
+
 First deployed mobile-first German-language application for private teachers, built on GitHub Pages and a separate Supabase project in Frankfurt.
 
 ## Live application
