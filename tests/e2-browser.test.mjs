@@ -81,7 +81,7 @@ async function createStudent(page,name,{selfPays=false}={}){
  if(selfPays)await page.locator('[name="student_pays"]').check();
  else await page.locator('[name="payer_name"]').fill('Test Parent');
  await page.locator('#e2-form [type="submit"]').click();
- await page.locator('#e2-search').waitFor();
+ await page.locator('#e2-results .e2-group').first().waitFor();
  assert.equal(await page.locator('[data-ll-tab="students"]').getAttribute('aria-current'),'page');
  await page.locator('[data-student]').filter({hasText:name}).click();
  await page.locator('[data-tab="details"]').click();
@@ -92,6 +92,8 @@ test('E2: authenticated three-tab shell, add, pricing edit, pause and search',as
  try{
   const {context,page,pageErrors}=await startPage(browser);
   await openStudents(page);
+  assert.equal(await page.locator('#e2-search').isVisible(),false);
+  assert.equal(await page.locator('.ll-fab').innerText(),'Schüler');
   await createStudent(page,'Anna Test');
   await page.locator('[data-edit="pricing"]').click();
   await page.locator('.e2-student-sheet [name="price"]').fill('38');
@@ -107,6 +109,14 @@ test('E2: authenticated three-tab shell, add, pricing edit, pause and search',as
   await page.locator('[data-tab="details"]').waitFor();
   assert.match(await page.locator('.e2-screen').innerText(),/Pausiert/i);
   await page.locator('[data-done]').click();
+  await page.locator('[data-student]').first().waitFor();
+  assert.equal(await page.locator('#e2-search').isVisible(),false);
+  for(const name of ['Ben Test','Clara Test','David Test','Emma Test']){
+   await createStudent(page,name);
+   await page.locator('[data-done]').click();
+   await page.locator('[data-student]').filter({hasText:name}).waitFor();
+   assert.equal(await page.locator('#e2-search').isVisible(),name==='Emma Test');
+  }
   await page.locator('#e2-search').fill('Anna');
   await page.locator('[data-student]').first().waitFor();
   assert.match(await page.locator('#e2-results').innerText(),/Anna Test/);
@@ -139,6 +149,7 @@ test('E1: three-tab navigation, settings entry and return without legacy Home',a
   assert.equal(await page.locator('[data-ll-tab]').count(),3);
   await page.locator('[data-ll-tab="invoices"]').click();
   await page.locator('.e4-search input').waitFor();
+  assert.equal(await page.locator('.ll-fab').innerText(),'Rechnung');
   assert.ok(await page.evaluate(()=>globalThis.__rpcCalls.some(c=>c.name==='list_invoice_overview')));
   assert.equal(await page.locator('[data-ll-tab="invoices"]').getAttribute('aria-current'),'page');
   await page.locator('[data-ll-tab="students"]').click();
