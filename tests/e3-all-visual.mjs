@@ -80,8 +80,9 @@ try{
  assert.equal(await page.locator('.e2-student-sheet input[type="hidden"][name="minutes"]').inputValue(),'45');
  await page.locator('[data-choice="location"][data-value="online"]').click();
  assert.equal(await page.locator('.e2-student-sheet [name="location"]').inputValue(),'online');
- await page.locator('[data-choice="effective_choice"][data-value="next"]').click();
- assert.match(await page.locator('.e2-student-sheet input[type="hidden"][name="effective_from"]').inputValue(),/^[0-9]{4}-[0-9]{2}-01$/);
+  assert.equal(await page.locator('.e2-student-sheet [name="effective_from"]').count(),0,'No effective date for pricing edits');
+  await page.locator('[data-choice="billing_mode"][data-value="monthly_flat"]').click();
+  assert.equal(await page.locator('.e2-student-sheet input[name="start_date"]').getAttribute('type'),'month','Month picker for new subscription');
  await page.locator('[data-cancel]').click();
  await page.locator('[data-done]').click();
  await page.locator('[data-add]').click();
