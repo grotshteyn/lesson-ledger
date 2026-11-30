@@ -1,6 +1,6 @@
-import {floatingAction} from '../frontend/floating-action.js?v=382af823c790be9f3dccbb6c903b5c502c62158b';
-import {germanBackendError} from '../frontend/backend-errors.js?v=382af823c790be9f3dccbb6c903b5c502c62158b';
-import {actionBar} from '../frontend/action-bar.js?v=382af823c790be9f3dccbb6c903b5c502c62158b';
+import {floatingAction} from '../frontend/floating-action.js?v=2f5501470aa8e14d4258ca9c963a94dc885d8c80';
+import {germanBackendError} from '../frontend/backend-errors.js?v=2f5501470aa8e14d4258ca9c963a94dc885d8c80';
+import {actionBar} from '../frontend/action-bar.js?v=2f5501470aa8e14d4258ca9c963a94dc885d8c80';
 // E3 isolated UI. The integrator mounts this inside the shell's content root.
 export const lessonWeekGroups = (rows) => {
   const monday = date => { const [y,m,day] = date.split('-').map(Number); const d = new Date(Date.UTC(y,m-1,day)); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return d.toISOString().slice(0, 10); };
@@ -97,7 +97,7 @@ export function mountLessons({root,supabase,onBack=()=>{},onSubpageChange=()=>{}
       html('<header class="ll-heading"><h2>Stunden</h2><p class="ll-muted">'+lessons.length+' erfasste Stunden · alle Monate</p></header><div class="ll-groups">'+
         (groups.length?groups.map(g=>'<section><h3>'+esc(g.label)+'</h3><div class="ll-card">'+g.items.map(row).join('')+'</div></section>').join(''):
         '<p class="ll-card">Noch keine Stunden erfasst.</p>')+
-        '</div>'+floatingAction('Stunde erfassen','data-action="new"'));
+        '</div>'+floatingAction('Stunde erfassen','data-action="new"',false,'Stunde'));
       actions();root.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openLesson(b.dataset.open,b.dataset.student));
     }catch(e){if(token===revision){html('<h2>Stunden</h2><p role="alert">'+esc(germanBackendError(e))+'</p>'+button('Erneut versuchen','reload'));actions();}}
   }

@@ -1,4 +1,4 @@
-import {actionBar} from './action-bar.js?v=382af823c790be9f3dccbb6c903b5c502c62158b';
+import {actionBar} from './action-bar.js?v=2f5501470aa8e14d4258ca9c963a94dc885d8c80';
 // Shared editable billing sections for Settings and invoice bottom sheets.
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c]));
 export const sectionFields=(section,s={})=>{

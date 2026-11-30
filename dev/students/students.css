@@ -291,3 +291,5 @@
  overflow:visible;text-overflow:clip;
  font-size:clamp(13px,3.8vw,15px);
 }
+
+.e2-screen .e2-search[hidden]{display:none!important}
