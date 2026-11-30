@@ -189,7 +189,10 @@ async function handleRequest(req: Request): Promise<Response> {
     ["Leistungszeitraum", period()],
   ];
   const studentName = snapshot.student_name ?? snapshot.student?.name ?? snapshot.student?.student_name;
-  if (studentName) meta.push(["Schüler/in", studentName]);
+  const normalizeName = (value: unknown) => String(value ?? "").normalize("NFC").trim().replace(/\s+/g, " ").toLocaleLowerCase("de-DE");
+  if (normalizeName(studentName) && normalizeName(studentName) !== normalizeName(payer.name)) {
+    meta.push(["Schüler/in", studentName]);
+  }
   if (teacher.tax_number) meta.push(["Steuernummer", teacher.tax_number]);
   if (invoice.kind === "cancellation") {
     meta.push(["Storno zu", snapshot.original_invoice_number ?? snapshot.original_invoice_id ?? ""]);
