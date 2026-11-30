@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2.57.0";
-import { PDFDocument, StandardFonts, rgb } from "npm:pdf-lib@1.17.1";
+import { PDFDocument, StandardFonts, rgb, degrees } from "npm:pdf-lib@1.17.1";
 
 const url = Deno.env.get("SUPABASE_URL")!;
 const anon = Deno.env.get("SUPABASE_ANON_KEY")!;
@@ -102,7 +102,8 @@ async function handleRequest(req: Request): Promise<Response> {
   const { data: cancellation, error: cancellationError } = await client.from("invoices").select("invoice_number").eq("original_invoice_id",invoiceId).eq("kind","cancellation").limit(1).maybeSingle();
   if (cancellationError) return error("cancellation_lookup_failed",500);
   const voided = invoice.kind === "standard" && !!cancellation;
-  const path = invoice.ledger_id + "/" + invoice.id + (voided ? "-voided-v1.pdf" : "-subject-v5.pdf");
+  const isDev = new URL(url).hostname === "spfhhvkizyeyfjeulqsc.supabase.co";
+  const path = invoice.ledger_id + "/" + invoice.id + (voided ? "-voided-v1" : "-subject-v5") + (isDev ? "-dev-watermark-v2.pdf" : ".pdf");
   const existing = await admin.storage.from(bucket).createSignedUrl(path, 300);
   if (existing.data?.signedUrl) {
     return new Response(JSON.stringify({ status: "ready", url: existing.data.signedUrl }), {
@@ -145,7 +146,18 @@ async function handleRequest(req: Request): Promise<Response> {
     if (current) result.push(current);
     return result.length ? result : [""];
   };
-  let page = pdf.addPage([W, H]);
+  const addPage = () => {
+    const p = pdf.addPage([W, H]);
+    if (isDev) {
+      const mark = "TEST - KEINE GÜLTIGE RECHNUNG";
+      const size = 28;
+      const angle = 40 * Math.PI / 180;
+      const length = bold.widthOfTextAtSize(mark, size);
+      p.drawText(mark, { x: W / 2 - length * Math.cos(angle) / 2, y: H / 2 - length * Math.sin(angle) / 2, size, font: bold, color: rgb(0.82, 0.82, 0.82), rotate: degrees(40) });
+    }
+    return p;
+  };
+  let page = addPage();
   const put = (v: unknown, x: number, y: number, size = 10, strong = false, color = ink) =>
     page.drawText(clean(v), { x, y, size, font: strong ? bold : font, color });
   const putRight = (v: unknown, y: number, size = 10, strong = false) => {
@@ -212,7 +224,7 @@ async function handleRequest(req: Request): Promise<Response> {
   };
   const newPage = () => {
     footer();
-    page = pdf.addPage([W, H]);
+    page = addPage();
     put("Rechnung " + clean(invoice.invoice_number) + " (Fortsetzung)", L, 783, 10, true);
     y = 742;
     tableHeader();
