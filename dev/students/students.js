@@ -1,7 +1,7 @@
-import {confirmAction} from '../frontend/confirmation.js?v=e7e29a97e936ad38eda1f72b5a3e36a274733ed8';
-import {floatingAction} from '../frontend/floating-action.js?v=e7e29a97e936ad38eda1f72b5a3e36a274733ed8';
-import {germanBackendError,isStudentNameDuplicate,studentNameDuplicateMessage} from '../frontend/backend-errors.js?v=e7e29a97e936ad38eda1f72b5a3e36a274733ed8';
-import {actionBar} from '../frontend/action-bar.js?v=e7e29a97e936ad38eda1f72b5a3e36a274733ed8';
+import {confirmAction} from '../frontend/confirmation.js?v=85a19fab83d6b0f6ae5122fb4573854b3a7fe1b3';
+import {floatingAction} from '../frontend/floating-action.js?v=85a19fab83d6b0f6ae5122fb4573854b3a7fe1b3';
+import {germanBackendError,isStudentNameDuplicate,studentNameDuplicateMessage} from '../frontend/backend-errors.js?v=85a19fab83d6b0f6ae5122fb4573854b3a7fe1b3';
+import {actionBar} from '../frontend/action-bar.js?v=85a19fab83d6b0f6ae5122fb4573854b3a7fe1b3';
 // E2 Students screens. Mount only after the shell has selected the Schüler route.
 // All writes use existing tenant-scoped Supabase RPCs; no direct DB mutations.
 export const STUDENT_STORIES = ['ST-1','ST-3','ST-4','ST-6','ST-6.5'];
@@ -30,6 +30,10 @@ const lessonLength = (value=45) => {
 };
 const billingChoice = value => segmented('billing_mode','Abrechnung',[['per_lesson','Pro Stunde'],['monthly_flat','Monatspauschale']],value);
 const locationChoice = value => segmented('location','Unterrichtsort',[['my_place','Bei mir'],['online','Online'],['student_home','Beim Schüler']],locationNames[value]?value:'my_place');
+const sectionTitles={basics:'Grundlagen',pricing:'Stunden und Preis',payer:'Rechnungsangaben'};
+const basicsFields=(v={})=>input('student_name','Name',v.student_name??'','text',true)+input('subject','Fach',v.subject??'','text',true);
+const pricingFields=(v={},contractStart='')=>lessonLength(v.minutes??45)+billingChoice(v.billing_mode??'per_lesson')+contractStart+input('price',v.billing_mode==='monthly_flat'?'Monatspauschale (€)':'Preis pro Stunde (€)',v.billing_mode==='monthly_flat'?v.monthly_fee??'':v.rate??'','number',true)+locationChoice(v.location??'');
+const payerFields=(v={})=>input('payer_name','Name des Rechnungsempfängers',v.payer_name??'','text',true)+input('payer_email','E-Mail',v.payer_email??'','email')+input('payer_street','Straße und Hausnummer',v.payer_address?.street??'')+input('payer_postcode','Postleitzahl',v.payer_address?.postcode??'')+input('payer_city','Ort',v.payer_address?.city??'');
 const effectiveChoice = date => {
  const standard=date===todayLocal()||date===nextMonthStart(todayLocal());
  return segmented('effective_choice','Gültig ab',[['today','Heute'],['next','1. des nächsten Monats'],['other','Anderes Datum']],date===todayLocal()?'today':date===nextMonthStart(todayLocal())?'next':'other')+
@@ -132,7 +136,7 @@ export function mountStudents({root,supabase,onBack=()=>{},onLessonCreate=()=>{}
  function create(prefill=''){
    onSubpageChange(true);
   ++sequence;
-  render(`<header class="e2-heading"><h1>Schüler hinzufügen</h1></header><form id="e2-form">${card('Grundlagen',input('student_name','Name *',prefill,'text',true)+input('subject','Fach *','','text',true))}${card('Stunden und Preis',lessonLength(45)+billingChoice('per_lesson')+'<div class="e2-contract-start" hidden>'+input('start_date','Vertragsbeginn',today(),'date',true)+'</div>'+input('price','Preis pro Stunde (€) *','','number',true)+locationChoice(''))}${card('Rechnungsangaben',input('payer_name','Name des Rechnungsempfängers',prefill)+input('payer_email','E-Mail','','email')+input('payer_street','Straße und Hausnummer')+input('payer_postcode','Postleitzahl')+input('payer_city','Ort'))}<p role="alert" class="e2-error"></p>${footer('Speichern')}</form>`);
+  render(`<header class="e2-heading"><h1>Schüler hinzufügen</h1></header><form id="e2-form">${card(sectionTitles.basics,basicsFields({student_name:prefill}))}${card(sectionTitles.pricing,pricingFields({},'<div class="e2-contract-start" hidden>'+input('start_date','Vertragsbeginn',today(),'date',true)+'</div>'))}${card(sectionTitles.payer,payerFields({payer_name:prefill}))}<p role="alert" class="e2-error"></p>${footer('Speichern')}</form>`);
   bind('[data-back]',list);bind('[data-cancel]',list);
   const form=root.querySelector('#e2-form');
   form.querySelector('.e2-contract-start input').disabled=true;
@@ -141,7 +145,7 @@ export function mountStudents({root,supabase,onBack=()=>{},onLessonCreate=()=>{}
   form.elements.student_name.addEventListener('input',()=>{if(!payerEdited)form.elements.payer_name.value=form.elements.student_name.value});
   root.querySelector('#e2-form').addEventListener('submit',async e=>{
    e.preventDefault();const form=e.currentTarget,price=number(form,'price'),minutes=number(form,'minutes');
-   if(!fieldValue(form,'student_name')||!fieldValue(form,'subject')||(fieldValue(form,'billing_mode')==='monthly_flat'&&!fieldValue(form,'start_date')))return showError('Bitte alle Pflichtfelder ausfüllen.');
+   if(!fieldValue(form,'student_name')||!fieldValue(form,'subject')||!fieldValue(form,'payer_name')||(fieldValue(form,'billing_mode')==='monthly_flat'&&!fieldValue(form,'start_date')))return showError('Bitte alle Pflichtfelder ausfüllen.');
    if(!Number.isInteger(minutes)||minutes<=0||!Number.isFinite(price)||price<=0)return showError('Dauer und Preis müssen größer als null sein.');
    if(!emailValid(fieldValue(form,'payer_email')))return showError('Bitte eine gültige E-Mail-Adresse eingeben.');
    const name=fieldValue(form,'student_name');
@@ -174,9 +178,9 @@ export function mountStudents({root,supabase,onBack=()=>{},onLessonCreate=()=>{}
    const openCard=openInvoices?.error?'<p role="alert">Offene Rechnungen konnten nicht geladen werden.</p>':openInvoices?.count?`<details class="e5-open-invoices" ${openCardExpanded?'open':''}><summary><span>Offene Rechnungen (${escape(openInvoices.count)})</span><strong>${escape(money(openInvoices.total_amount))}</strong></summary><div class="e4-rows">${openInvoices.invoices.map(r=>`<div class="e4-line issued"><button type="button" data-open-invoice="${escape(r.invoice_id)}"><span class="e4-line-top"><span class="e4-student-name">${escape(r.invoice_number)}</span><strong>${escape(money(r.gross_amount))}</strong></span><span class="e4-line-bottom"><span class="e4-line-meta">${escape(new Date(r.billing_month+'T12:00:00').toLocaleDateString('de-DE',{month:'long',year:'numeric'}))}</span><small>Ausgestellt</small></span></button></div>`).join('')}</div></details>`:'';
    const editButton=section=>`<button class="e2-edit" data-edit="${section}">Bearbeiten</button>`;
    render(`<header class="e2-heading"><div><h1>${escape(v.student_name)}</h1><p class="e2-muted">${escape(v.subject)} · ${escape(studentPrice(v))} · ${escape(statusNames[status]||'Noch nicht begonnen')}</p></div></header>${openCard}<div class="e2-tabs e2-single-select" role="group" aria-label="Schüleransicht"><button type="button" data-tab="lessons" aria-pressed="${!isDetails}">Stunden</button><button type="button" data-tab="details" aria-pressed="${isDetails}">Details</button></div>${isDetails?
-    card('Grundlagen',`<dl>${detail('Name',v.student_name)}${detail('Fach',v.subject)}${v.billing_mode==='monthly_flat'?detail('Vertragsbeginn',dateLabel(v.start_date)):''}</dl>`,editButton('basics'))+
-    card('Stunden und Preis',`<dl>${detail('Dauer',v.minutes+' Minuten')}${detail('Preis',studentPrice(v))}${detail('Unterrichtsort',locationNames[v.location])}</dl>`,editButton('pricing'))+
-    card('Rechnungsangaben',`<dl>${detail('Name',v.payer_name)}${detail('E-Mail',v.payer_email)}${detail('Straße',payer.street)}${detail('PLZ',payer.postcode)}${detail('Ort',payer.city)}</dl>`,editButton('payer'))+
+    card(sectionTitles.basics,`<dl>${detail('Name',v.student_name)}${detail('Fach',v.subject)}</dl>`,editButton('basics'))+
+    card(sectionTitles.pricing,`<dl>${detail('Dauer der Stunde',v.minutes+' Minuten')}${detail('Abrechnung',v.billing_mode==='monthly_flat'?'Monatspauschale':'Pro Stunde')}${v.billing_mode==='monthly_flat'?detail('Vertragsbeginn',dateLabel(v.start_date)):''}${detail(v.billing_mode==='monthly_flat'?'Monatspauschale':'Preis pro Stunde',studentPrice(v))}${detail('Unterrichtsort',locationNames[v.location])}</dl>`,editButton('pricing'))+
+    card(sectionTitles.payer,`<dl>${detail('Name des Rechnungsempfängers',v.payer_name)}${detail('E-Mail',v.payer_email)}${detail('Straße und Hausnummer',payer.street)}${detail('Postleitzahl',payer.postcode)}${detail('Ort',payer.city)}</dl>`,editButton('payer'))+
     card('Status',`<p>${escape(statusNames[status]||'Noch nicht begonnen')}</p>`,'<button type="button" class="e2-edit" data-status>Bearbeiten</button>')+
     card('Verlauf',`<ol class="e2-history">${(versions.data||[]).map(x=>`<li>Angaben gültig ab ${escape(dateLabel(x.effective_from))} · ${escape(studentPrice(x))}</li>`).join('')}${(events.data||[]).map(x=>`<li>${escape(x.event_type)} ab ${escape(dateLabel(x.effective_from))}</li>`).join('')}</ol>`):
     `<div id="e2-lessons" aria-live="polite">Stunden werden geladen …</div>`}
@@ -202,10 +206,10 @@ export function mountStudents({root,supabase,onBack=()=>{},onLessonCreate=()=>{}
  }
  function editSection(id,v,section){
   const address=v.payer_address||{};
-  const basics=input('student_name','Name',v.student_name,'text',true)+input('subject','Fach',v.subject,'text',true);
-  const pricing=lessonLength(v.minutes)+billingChoice(v.billing_mode)+input('price',v.billing_mode==='monthly_flat'?'Monatspauschale (€)':'Preis pro Stunde (€)',v.billing_mode==='monthly_flat'?v.monthly_fee:v.rate,'number',true)+locationChoice(v.location);
-  const payer=input('payer_name','Name',v.payer_name,'text',true)+input('payer_email','E-Mail',v.payer_email,'email')+input('payer_street','Straße',address.street)+input('payer_postcode','PLZ',address.postcode)+input('payer_city','Ort',address.city);
-  const labels={basics:'Grundlagen',pricing:'Stunden und Preis',payer:'Rechnungsangaben'};
+  const basics=basicsFields(v);
+  const pricing=pricingFields(v);
+  const payer=payerFields(v);
+  const labels=sectionTitles;
   const effective=today();
   const editForm=openEdit(labels[section],{basics,pricing,payer}[section]+(section==='pricing'?effectiveChoice(effective):input('effective_from','Gültig ab',effective,'date',true)),'Änderungen werden versioniert. Alle bereits erfassten Stunden bleiben unverändert.');
   editForm.addEventListener('submit',async e=>{
