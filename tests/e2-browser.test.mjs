@@ -78,7 +78,11 @@ async function createStudent(page,name,{selfPays=false}={}){
  await page.locator('[name="student_name"]').fill(name);
  await page.locator('[name="subject"]').fill('Mathematik');
  await page.locator('[name="price"]').fill('35');
- if(selfPays)await page.locator('[name="student_pays"]').check();
+ assert.equal(await page.locator('[name="start_date"]').isVisible(),false);
+ await page.locator('[data-choice="billing_mode"][data-value="monthly_flat"]').click();
+ assert.equal(await page.locator('[name="start_date"]').isVisible(),true);
+ await page.locator('[data-choice="billing_mode"][data-value="per_lesson"]').click();
+ if(selfPays)assert.equal(await page.locator('[name="payer_name"]').inputValue(),name);
  else await page.locator('[name="payer_name"]').fill('Test Parent');
  await page.locator('#e2-form [type="submit"]').click();
  await page.locator('#e2-results .e2-group').first().waitFor();
