@@ -293,3 +293,5 @@
 }
 
 .e2-screen .e2-search[hidden]{display:none!important}
+
+.e2-field-label{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.e2-field-label small{font-size:12px;font-weight:400;color:#666}.e2-contract-start[hidden]{display:none!important}

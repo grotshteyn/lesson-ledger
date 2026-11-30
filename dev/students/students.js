@@ -1,7 +1,7 @@
-import {confirmAction} from '../frontend/confirmation.js?v=1553cead08035b59572e53bda1f38cc80ff3baa7';
-import {floatingAction} from '../frontend/floating-action.js?v=1553cead08035b59572e53bda1f38cc80ff3baa7';
-import {germanBackendError,isStudentNameDuplicate,studentNameDuplicateMessage} from '../frontend/backend-errors.js?v=1553cead08035b59572e53bda1f38cc80ff3baa7';
-import {actionBar} from '../frontend/action-bar.js?v=1553cead08035b59572e53bda1f38cc80ff3baa7';
+import {confirmAction} from '../frontend/confirmation.js?v=e7e29a97e936ad38eda1f72b5a3e36a274733ed8';
+import {floatingAction} from '../frontend/floating-action.js?v=e7e29a97e936ad38eda1f72b5a3e36a274733ed8';
+import {germanBackendError,isStudentNameDuplicate,studentNameDuplicateMessage} from '../frontend/backend-errors.js?v=e7e29a97e936ad38eda1f72b5a3e36a274733ed8';
+import {actionBar} from '../frontend/action-bar.js?v=e7e29a97e936ad38eda1f72b5a3e36a274733ed8';
 // E2 Students screens. Mount only after the shell has selected the Schüler route.
 // All writes use existing tenant-scoped Supabase RPCs; no direct DB mutations.
 export const STUDENT_STORIES = ['ST-1','ST-3','ST-4','ST-6','ST-6.5'];
@@ -19,7 +19,7 @@ export const groupLessons = lessons => Object.entries(lessons.reduce((groups,les
 const statusNames={active:'Aktiv',paused:'Pausiert',ended:'Beendet'};
 const locationNames={my_place:'Bei mir',student_home:'Beim Schüler',online:'Online'};
 const dateLabel = value => value ? new Date(String(value).slice(0,10)+'T12:00:00').toLocaleDateString('de-DE',{day:'2-digit',month:'short',year:'numeric'}) : '';
-const input = (key,label,value='',type='text',required=false) => `<label class="e2-field">${escape(label)}<input name="${key}" type="${type}" value="${escape(value)}" ${required?'required':''}></label>`;
+const input = (key,label,value='',type='text',required=false) => `<label class="e2-field"><span class="e2-field-label">${escape(label.replace(/ \*$/,""))}${required?'<small>Pflichtfeld</small>':''}</span><input name="${key}" type="${type}" value="${escape(value)}" ${required?'required':''}></label>`;
 const select = (key,label,options,value) => `<label class="e2-field">${escape(label)}<select name="${key}">${options.map(([v,l])=>`<option value="${escape(v)}" ${String(value)===String(v)?'selected':''}>${escape(l)}</option>`).join('')}</select></label>`;
 const segmented = (key,label,options,value) => '<div class="e2-choice-field"><span class="e2-choice-label">'+escape(label)+'</span><div class="e2-segment" role="group" aria-label="'+escape(label)+'">'+options.map(([v,l])=>'<button type="button" data-choice="'+escape(key)+'" data-value="'+escape(v)+'" aria-pressed="'+(String(value)===String(v))+'">'+escape(l)+'</button>').join('')+'</div><input type="hidden" name="'+escape(key)+'" value="'+escape(value)+'"></div>';
 const lessonLength = (value=45) => {
@@ -64,7 +64,8 @@ export function mountStudents({root,supabase,onBack=()=>{},onLessonCreate=()=>{}
      }
      if(key==='billing_mode'){
        const price=scope.querySelector('[name="price"]');
-       const label=price?.closest('label');if(label)label.firstChild.textContent=value==='monthly_flat'?'Monatspauschale (€)':'Preis pro Stunde (€)';
+       const label=price?.closest('label');if(label)label.querySelector('.e2-field-label').firstChild.textContent=value==='monthly_flat'?'Monatspauschale (€)':'Preis pro Stunde (€)';
+       const start=scope.querySelector('.e2-contract-start');if(start){start.hidden=value!=='monthly_flat';start.querySelector('input').disabled=start.hidden;}
      }
      if(key==='effective_choice'){
        const date=scope.querySelector('.e2-effective-date'),hidden=scope.querySelector('input[type="hidden"][name="effective_from"]');
@@ -131,16 +132,20 @@ export function mountStudents({root,supabase,onBack=()=>{},onLessonCreate=()=>{}
  function create(prefill=''){
    onSubpageChange(true);
   ++sequence;
-  render(`<header class="e2-heading"><h1>Schüler hinzufügen</h1></header><form id="e2-form">${card('Grundlagen',input('student_name','Name *',prefill,'text',true)+input('nickname','Kurzname')+input('subject','Fach *','','text',true))}${card('Stunden und Preis',lessonLength(45)+billingChoice('per_lesson')+input('price','Preis pro Stunde (€) *','','number',true)+locationChoice('')+input('start_date','Erste Stunde ab *',today(),'date',true))}${card('Zahlungspflichtige Person (optional)','<label class="e2-check"><input name="student_pays" type="checkbox"> Schüler bezahlt selbst</label>'+input('payer_name','Name der zahlenden Person')+input('payer_email','E-Mail','','email')+input('payer_street','Straße und Hausnummer')+input('payer_postcode','Postleitzahl')+input('payer_city','Ort'))}<p role="alert" class="e2-error"></p>${footer('Speichern')}</form>`);
+  render(`<header class="e2-heading"><h1>Schüler hinzufügen</h1></header><form id="e2-form">${card('Grundlagen',input('student_name','Name *',prefill,'text',true)+input('subject','Fach *','','text',true))}${card('Stunden und Preis',lessonLength(45)+billingChoice('per_lesson')+'<div class="e2-contract-start" hidden>'+input('start_date','Vertragsbeginn',today(),'date',true)+'</div>'+input('price','Preis pro Stunde (€) *','','number',true)+locationChoice(''))}${card('Rechnungsangaben',input('payer_name','Name des Rechnungsempfängers',prefill)+input('payer_email','E-Mail','','email')+input('payer_street','Straße und Hausnummer')+input('payer_postcode','Postleitzahl')+input('payer_city','Ort'))}<p role="alert" class="e2-error"></p>${footer('Speichern')}</form>`);
   bind('[data-back]',list);bind('[data-cancel]',list);
-  root.querySelector('[name="student_pays"]').addEventListener('change',e=>{const form=e.target.form;form.elements.payer_name.value=e.target.checked?form.elements.student_name.value:'';form.elements.payer_name.disabled=e.target.checked});
+  const form=root.querySelector('#e2-form');
+  form.querySelector('.e2-contract-start input').disabled=true;
+  let payerEdited=false;
+  form.elements.payer_name.addEventListener('input',()=>{payerEdited=true});
+  form.elements.student_name.addEventListener('input',()=>{if(!payerEdited)form.elements.payer_name.value=form.elements.student_name.value});
   root.querySelector('#e2-form').addEventListener('submit',async e=>{
    e.preventDefault();const form=e.currentTarget,price=number(form,'price'),minutes=number(form,'minutes');
-   if(!fieldValue(form,'student_name')||!fieldValue(form,'subject')||!fieldValue(form,'start_date'))return showError('Bitte alle Pflichtfelder ausfüllen.');
+   if(!fieldValue(form,'student_name')||!fieldValue(form,'subject')||(fieldValue(form,'billing_mode')==='monthly_flat'&&!fieldValue(form,'start_date')))return showError('Bitte alle Pflichtfelder ausfüllen.');
    if(!Number.isInteger(minutes)||minutes<=0||!Number.isFinite(price)||price<=0)return showError('Dauer und Preis müssen größer als null sein.');
    if(!emailValid(fieldValue(form,'payer_email')))return showError('Bitte eine gültige E-Mail-Adresse eingeben.');
    const name=fieldValue(form,'student_name');
-   const payload={student_name:name,nickname:fieldValue(form,'nickname'),subject:fieldValue(form,'subject'),start_date:fieldValue(form,'start_date'),minutes,billing_mode:fieldValue(form,'billing_mode'),price:String(price),location:fieldValue(form,'location'),payer_name:form.elements.student_pays.checked?name:fieldValue(form,'payer_name'),payer_email:fieldValue(form,'payer_email'),payer_address:{street:fieldValue(form,'payer_street'),postcode:fieldValue(form,'payer_postcode'),city:fieldValue(form,'payer_city'),country:'Deutschland'}};
+   const payload={student_name:name,subject:fieldValue(form,'subject'),start_date:fieldValue(form,'billing_mode')==='monthly_flat'?fieldValue(form,'start_date'):monthStart(today()),minutes,billing_mode:fieldValue(form,'billing_mode'),price:String(price),location:fieldValue(form,'location'),payer_name:fieldValue(form,'payer_name'),payer_email:fieldValue(form,'payer_email'),payer_address:{street:fieldValue(form,'payer_street'),postcode:fieldValue(form,'payer_postcode'),city:fieldValue(form,'payer_city'),country:'Deutschland'}};
    const submit=form.querySelector('[type="submit"]');submit.disabled=true;
    try{
     if(await nameTaken(name))return nameError(form);
@@ -169,9 +174,9 @@ export function mountStudents({root,supabase,onBack=()=>{},onLessonCreate=()=>{}
    const openCard=openInvoices?.error?'<p role="alert">Offene Rechnungen konnten nicht geladen werden.</p>':openInvoices?.count?`<details class="e5-open-invoices" ${openCardExpanded?'open':''}><summary><span>Offene Rechnungen (${escape(openInvoices.count)})</span><strong>${escape(money(openInvoices.total_amount))}</strong></summary><div class="e4-rows">${openInvoices.invoices.map(r=>`<div class="e4-line issued"><button type="button" data-open-invoice="${escape(r.invoice_id)}"><span class="e4-line-top"><span class="e4-student-name">${escape(r.invoice_number)}</span><strong>${escape(money(r.gross_amount))}</strong></span><span class="e4-line-bottom"><span class="e4-line-meta">${escape(new Date(r.billing_month+'T12:00:00').toLocaleDateString('de-DE',{month:'long',year:'numeric'}))}</span><small>Ausgestellt</small></span></button></div>`).join('')}</div></details>`:'';
    const editButton=section=>`<button class="e2-edit" data-edit="${section}">Bearbeiten</button>`;
    render(`<header class="e2-heading"><div><h1>${escape(v.student_name)}</h1><p class="e2-muted">${escape(v.subject)} · ${escape(studentPrice(v))} · ${escape(statusNames[status]||'Noch nicht begonnen')}</p></div></header>${openCard}<div class="e2-tabs e2-single-select" role="group" aria-label="Schüleransicht"><button type="button" data-tab="lessons" aria-pressed="${!isDetails}">Stunden</button><button type="button" data-tab="details" aria-pressed="${isDetails}">Details</button></div>${isDetails?
-    card('Grundlagen',`<dl>${detail('Name',v.student_name)}${detail('Kurzname',v.nickname)}${detail('Fach',v.subject)}${detail('Beginn',dateLabel(v.start_date))}</dl>`,editButton('basics'))+
+    card('Grundlagen',`<dl>${detail('Name',v.student_name)}${detail('Fach',v.subject)}${v.billing_mode==='monthly_flat'?detail('Vertragsbeginn',dateLabel(v.start_date)):''}</dl>`,editButton('basics'))+
     card('Stunden und Preis',`<dl>${detail('Dauer',v.minutes+' Minuten')}${detail('Preis',studentPrice(v))}${detail('Unterrichtsort',locationNames[v.location])}</dl>`,editButton('pricing'))+
-    card('Zahlungspflichtige Person',`<dl>${detail('Name',v.payer_name)}${detail('E-Mail',v.payer_email)}${detail('Straße',payer.street)}${detail('PLZ',payer.postcode)}${detail('Ort',payer.city)}</dl>`,editButton('payer'))+
+    card('Rechnungsangaben',`<dl>${detail('Name',v.payer_name)}${detail('E-Mail',v.payer_email)}${detail('Straße',payer.street)}${detail('PLZ',payer.postcode)}${detail('Ort',payer.city)}</dl>`,editButton('payer'))+
     card('Status',`<p>${escape(statusNames[status]||'Noch nicht begonnen')}</p>`,'<button type="button" class="e2-edit" data-status>Bearbeiten</button>')+
     card('Verlauf',`<ol class="e2-history">${(versions.data||[]).map(x=>`<li>Angaben gültig ab ${escape(dateLabel(x.effective_from))} · ${escape(studentPrice(x))}</li>`).join('')}${(events.data||[]).map(x=>`<li>${escape(x.event_type)} ab ${escape(dateLabel(x.effective_from))}</li>`).join('')}</ol>`):
     `<div id="e2-lessons" aria-live="polite">Stunden werden geladen …</div>`}
@@ -197,16 +202,16 @@ export function mountStudents({root,supabase,onBack=()=>{},onLessonCreate=()=>{}
  }
  function editSection(id,v,section){
   const address=v.payer_address||{};
-  const basics=input('student_name','Name',v.student_name,'text',true)+input('nickname','Kurzname',v.nickname)+input('subject','Fach',v.subject,'text',true);
+  const basics=input('student_name','Name',v.student_name,'text',true)+input('subject','Fach',v.subject,'text',true);
   const pricing=lessonLength(v.minutes)+billingChoice(v.billing_mode)+input('price',v.billing_mode==='monthly_flat'?'Monatspauschale (€)':'Preis pro Stunde (€)',v.billing_mode==='monthly_flat'?v.monthly_fee:v.rate,'number',true)+locationChoice(v.location);
   const payer=input('payer_name','Name',v.payer_name,'text',true)+input('payer_email','E-Mail',v.payer_email,'email')+input('payer_street','Straße',address.street)+input('payer_postcode','PLZ',address.postcode)+input('payer_city','Ort',address.city);
-  const labels={basics:'Grundlagen',pricing:'Stunden und Preis',payer:'Zahlungspflichtige Person'};
+  const labels={basics:'Grundlagen',pricing:'Stunden und Preis',payer:'Rechnungsangaben'};
   const effective=today();
   const editForm=openEdit(labels[section],{basics,pricing,payer}[section]+(section==='pricing'?effectiveChoice(effective):input('effective_from','Gültig ab',effective,'date',true)),'Änderungen werden versioniert. Alle bereits erfassten Stunden bleiben unverändert.');
   editForm.addEventListener('submit',async e=>{
    e.preventDefault();const form=e.currentTarget,at=fieldValue(form,'effective_from'),changes={};
    if(!at)return showError('Bitte ein Gültigkeitsdatum angeben.');
-   if(section==='basics'){Object.assign(changes,basicsChanges({nickname:fieldValue(form,'nickname'),subject:fieldValue(form,'subject')}));changes.student_name=fieldValue(form,'student_name');if(!changes.subject||!changes.student_name)return showError('Name und Fach sind erforderlich.')}
+   if(section==='basics'){changes.subject=fieldValue(form,'subject');changes.student_name=fieldValue(form,'student_name');if(!changes.subject||!changes.student_name)return showError('Name und Fach sind erforderlich.')}
    if(section==='payer'){changes.payer_name=fieldValue(form,'payer_name');changes.payer_email=fieldValue(form,'payer_email');changes.payer_address={...address,street:fieldValue(form,'payer_street'),postcode:fieldValue(form,'payer_postcode'),city:fieldValue(form,'payer_city')};if(!changes.payer_name||!emailValid(changes.payer_email))return showError('Bitte Name und E-Mail prüfen.')}
    if(section==='pricing'){
     changes.minutes=number(form,'minutes');changes.location=fieldValue(form,'location');
