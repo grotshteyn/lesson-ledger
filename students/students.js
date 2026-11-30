@@ -48,6 +48,7 @@ const number=(form,key)=>Number(fieldValue(form,key));
 const emailValid=v=>!v||/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 const todayLocal=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Berlin',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const monthStart=date=>date.slice(0,7)+'-01';
+const nextMonthStart=date=>{const [y,m]=date.split('-').map(Number);return new Date(Date.UTC(y,m,1)).toISOString().slice(0,10)};
 const nextMonthStart=date=>{const d=new Date(date+'T12:00:00');d.setMonth(d.getMonth()+1,1);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),'01'].join('-')};
 export function mountStudents({root,supabase,onBack=()=>{},onLessonCreate=()=>{},onLessonOpen=()=>{},onInvoiceOpen=()=>{},onSubpageChange=()=>{},today=todayLocal}){
  if(!root||!supabase)throw new Error('Schüleransicht benötigt ein Element und Supabase');
@@ -207,15 +208,16 @@ export function mountStudents({root,supabase,onBack=()=>{},onLessonCreate=()=>{}
  function editSection(id,v,section){
   const address=v.payer_address||{};
   const basics=basicsFields(v);
-  const pricing=pricingFields(v,v.billing_mode==='monthly_flat'?'':'<div class="e2-contract-start" hidden>'+input('start_date','Vertragsbeginn',today(),'date',true)+'</div>');
+  const pricing=pricingFields(v,v.billing_mode==='monthly_flat'?'':'<div class="e2-contract-start" hidden>'+input('start_date','Vertragsbeginn',nextMonthStart(today()),'date',true)+'</div>');
   const payer=payerFields(v);
   const labels=sectionTitles;
   const editForm=openEdit(labels[section],{basics,pricing,payer}[section],'');
-  const contractInput=editForm.querySelector('.e2-contract-start input');if(contractInput)contractInput.disabled=true;
+  const contractInput=editForm.querySelector('.e2-contract-start input');if(contractInput){contractInput.disabled=true;contractInput.min=today();}
+  if(section==='pricing'&&v.billing_mode==='monthly_flat'){const hint=document.createElement('p');hint.className='e2-muted';hint.textContent='Änderungen der Monatspauschale gelten ab dem nächsten Monatsersten.';editForm.querySelector('.e2-field')?.before(hint);}
   editForm.addEventListener('submit',async e=>{
    e.preventDefault();const form=e.currentTarget,changes={};
    const newContract=section==='pricing'&&v.billing_mode!=='monthly_flat'&&fieldValue(form,'billing_mode')==='monthly_flat';
-   const at=newContract?fieldValue(form,'start_date'):today();
+   let at=newContract?fieldValue(form,'start_date'):today();
    if(!at)return showError('Bitte einen Vertragsbeginn angeben.');
    if(section==='basics'){changes.subject=fieldValue(form,'subject');changes.student_name=fieldValue(form,'student_name');if(!changes.subject||!changes.student_name)return showError('Name und Fach sind erforderlich.')}
    if(section==='payer'){changes.payer_name=fieldValue(form,'payer_name');changes.payer_email=fieldValue(form,'payer_email');changes.payer_address={...address,street:fieldValue(form,'payer_street'),postcode:fieldValue(form,'payer_postcode'),city:fieldValue(form,'payer_city')};if(!changes.payer_name||!emailValid(changes.payer_email))return showError('Bitte Name und E-Mail prüfen.')}
@@ -224,6 +226,8 @@ export function mountStudents({root,supabase,onBack=()=>{},onLessonCreate=()=>{}
     if(!Number.isInteger(changes.minutes)||changes.minutes<=0)return showError('Die Dauer muss eine positive ganze Zahl sein.');
     changes.billing_mode=fieldValue(form,'billing_mode');changes.price=String(number(form,'price'));
     if(!(Number(changes.price)>0))return showError('Bitte einen Preis größer als null angeben.');
+    if(newContract&&(at<today()||at!==monthStart(at)))return showError('Bitte einen zukünftigen Monatsersten als Vertragsbeginn wählen.');
+    if(v.billing_mode==='monthly_flat'&&(changes.billing_mode!==v.billing_mode||Number(changes.price)!==Number(v.monthly_fee)))at=today()===monthStart(today())?today():nextMonthStart(today());
 
    }
    const submit=form.querySelector('[type="submit"]');submit.disabled=true;
@@ -233,10 +237,7 @@ export function mountStudents({root,supabase,onBack=()=>{},onLessonCreate=()=>{}
      // The existing RPC handles price and billing-mode changes atomically.
      const {price,billing_mode,...other}=changes;
      const pricingChanges={price,...(billing_mode!==v.billing_mode?{billing_mode}:{})};
-     if(newContract&&at!==today()){
-      const immediate={};if(other.minutes!==Number(v.minutes))immediate.minutes=other.minutes;if(other.location!==v.location)immediate.location=other.location;
-      if(Object.keys(immediate).length)await rpc('change_student',{p_student_id:id,p_effective_from:today(),p_changes:immediate});
-     }else Object.assign(pricingChanges,other);
+     Object.assign(pricingChanges,other);
      await rpc('change_student_with_repricing',{p_student_id:id,p_effective_from:at,p_changes:pricingChanges,p_reprice:false,p_idempotency_key:crypto.randomUUID()});
     }else await rpc('change_student',{p_student_id:id,p_effective_from:at,p_changes:changes});
     sheet?.close();await detailPage(id,'details');
